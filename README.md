@@ -12,7 +12,9 @@ npm run dev
 npm run build
 ```
 
-Mở địa chỉ Vite hiển thị trong terminal, thường là `http://localhost:5173`. Trên PowerShell nếu chính sách thực thi chặn `npm.ps1`, dùng `npm.cmd` thay cho `npm`.
+Sao chép `.env.example` thành `.env` để cấu hình `PORT`. Mặc định mở `http://localhost:3000`; Vite sẽ báo lỗi nếu cổng đã cấu hình đang được sử dụng. Trên PowerShell nếu chính sách thực thi chặn `npm.ps1`, dùng `npm.cmd` thay cho `npm`.
+
+Backend cũng mặc định dùng cổng 3000. Khi chạy cả hai cùng lúc, cấu hình biến `PORT` của backend sang cổng khác.
 
 ## Triển khai
 

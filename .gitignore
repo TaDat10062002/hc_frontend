@@ -3,3 +3,14 @@ node_modules/
 dist/
 *.local
 *.tsbuildinfo
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Agent and OpenSpec files
+.agents/
+.agent/
+.codex/
+openspec/
