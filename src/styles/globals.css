@@ -367,6 +367,11 @@ a {
   color: #899a90;
   font-size: 11px;
 }
+.field-error {
+  margin: 7px 0 0;
+  color: #b42318;
+  font-size: 12px;
+}
 .form-message {
   margin: 0 0 16px;
   padding: 12px;
