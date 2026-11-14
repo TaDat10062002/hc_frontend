@@ -1,34 +1,60 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { showError } from "@/shared/errors";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import type { LoginRequest } from "../types";
+import { useNavigate } from "react-router";
 
 export function useLogin() {
+  const navigate = useNavigate();
+  const auth = useAuth();
   const [showPassword, setShowPassword] = useState(false);
-  const [message, setMessage] = useState("");
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<LoginRequest>({
     defaultValues: { email: "", password: "" },
   });
 
-  function submit() {
-    setMessage(
-      "Giao diện đang được hoàn thiện. Chức năng này chưa kết nối với hệ thống.",
-    );
+  async function submit(values: LoginRequest) {
+    try {
+      const result = await auth.login(values);
+      if (result === "allowed") {
+        navigate("/admin", { replace: true });
+        toast.success("Đăng nhập thành công");
+      } else {
+        toast.error("Bạn không có quyền truy cập trang quản trị");
+      }
+    } catch (error) {
+      showError(error);
+    }
   }
 
   function togglePassword() {
     setShowPassword(!showPassword);
   }
 
+  const emailField = register("email", {
+    required: "Vui lòng nhập email.",
+    pattern: {
+      value:
+        /^[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)+$/,
+      message: "Email không hợp lệ.",
+    },
+  });
+  const passwordField = register("password", {
+    required: "Vui lòng nhập mật khẩu.",
+  });
+
   return {
     showPassword,
-    message,
     submit: handleSubmit(submit),
     togglePassword,
-    register,
+    emailField,
+    passwordField,
     errors,
+    isSubmitting,
   };
 }

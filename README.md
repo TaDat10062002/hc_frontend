@@ -24,6 +24,8 @@ Web server cần trả về `index.html` cho các đường dẫn frontend khôn
 
 ## Tổ chức mã
 
+Quy ước xử lý lỗi API và cách thêm mã lỗi mới: [Hướng dẫn xử lý lỗi API](docs/api-error-handling.md).
+
 - `src/app`: điểm ghép ứng dụng; `src/main.tsx` khởi tạo React.
 - `src/components/ui`: component cơ sở shadcn/ui; `src/lib`: tiện ích dùng chung.
 - `src/styles/globals.css`: Tailwind và biến theme.

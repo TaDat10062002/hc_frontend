@@ -1,10 +1,36 @@
-import { BrowserRouter } from "react-router";
-import { PlatformRoutes } from "@/router/platform/routes";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import {
+  AdminLayout,
+  PackagesPlaceholder,
+} from "@/features/admin/components/admin-layout";
+import { ProtectedRoute } from "@/features/admin/components/protected-route";
+import { ForgotPasswordPage } from "@/pages/public/forgot-password";
+import { LoginPage } from "@/pages/public/login";
+import { NotFoundPage } from "@/pages/public/not-found-page";
+import { ResetPasswordPage } from "@/pages/public/reset-password";
 
 export function AppRouter() {
   return (
     <BrowserRouter>
-      <PlatformRoutes />
+      <Routes>
+        {/* Trang công khai: không cần kiểm tra phiên đăng nhập. */}
+        <Route>
+          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+        </Route>
+
+        {/* Kiểm tra session và role trước khi hiển thị toàn bộ khu vực admin. */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<PackagesPlaceholder />} />
+          </Route>
+        </Route>
+
+        {/* Đường dẫn không khớp với route nào ở trên. */}
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
     </BrowserRouter>
   );
 }

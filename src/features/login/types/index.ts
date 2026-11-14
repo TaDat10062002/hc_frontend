@@ -1,12 +1,13 @@
-import type { FormEventHandler } from "react";
-import type { FieldErrors, UseFormRegister } from "react-hook-form";
-
 export interface LoginRequest {
   email: string;
   password: string;
 }
 export interface ForgotPasswordRequest {
   email: string;
+}
+export interface ResetPasswordFields {
+  newPassword: string;
+  confirmPassword: string;
 }
 export interface ResetPasswordRequest {
   token: string;
@@ -17,11 +18,7 @@ export interface AuthResponse {
   data: null;
   message: string;
 }
-export interface LoginViewProps {
-  showPassword: boolean;
+export interface AuthErrorResponse {
+  code?: string;
   message: string;
-  onSubmit: FormEventHandler<HTMLFormElement>;
-  onTogglePassword: () => void;
-  register: UseFormRegister<LoginRequest>;
-  errors: FieldErrors<LoginRequest>;
 }
