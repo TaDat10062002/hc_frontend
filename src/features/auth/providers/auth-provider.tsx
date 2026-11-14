@@ -47,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (identity?.role !== "SUPERADMIN") {
         setUser(null);
+        await logout();
         return "denied" as const;
       }
 
