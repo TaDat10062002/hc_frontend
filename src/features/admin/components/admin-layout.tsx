@@ -149,7 +149,10 @@ export function AdminLayout() {
               <Menu size={18} />
             </Button>
             {location.pathname === "/packages" && (
-              <h1 id="packages-title" className="truncate text-lg font-bold tracking-tight text-[#173c32]">
+              <h1
+                id="packages-title"
+                className="truncate text-lg font-bold tracking-tight text-[#173c32]"
+              >
                 Quản lý gói
               </h1>
             )}

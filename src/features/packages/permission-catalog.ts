@@ -11,9 +11,13 @@ const groupNames: Record<string, string> = {
   child_tenant: "Tenant con",
 };
 
-export function groupPermissionCatalog(items: CatalogItem[]): PermissionModule[] {
+export function groupPermissionCatalog(
+  items: CatalogItem[],
+): PermissionModule[] {
   const groups = new Map<string, PermissionModule>();
-  const orderByCode = new Map(items.map((item) => [item.code, item.displayOrder]));
+  const orderByCode = new Map(
+    items.map((item) => [item.code, item.displayOrder]),
+  );
 
   for (const item of items) {
     let group = groups.get(item.groupCode);
