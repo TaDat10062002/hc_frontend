@@ -1,4 +1,5 @@
-import { Plus, Search, Trash2 } from "lucide-react";
+import { useRef } from "react";
+import { Plus, Search, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PackageStatusFilter } from "./package-status-filter";
@@ -7,6 +8,7 @@ import type { PackageStatusFilter as StatusFilterValue } from "../types";
 interface PackagesToolbarProps {
   searchValue: string;
   onSearchChange: (value: string) => void;
+  onSearchClear: () => void;
   status: StatusFilterValue;
   onStatusChange: (status: StatusFilterValue) => void;
   selectedCount: number;
@@ -14,7 +16,18 @@ interface PackagesToolbarProps {
   onDelete: () => void;
 }
 
-export function PackagesToolbar({ searchValue, onSearchChange, status, onStatusChange, selectedCount, onCreate, onDelete }: PackagesToolbarProps) {
+export function PackagesToolbar({
+  searchValue,
+  onSearchChange,
+  onSearchClear,
+  status,
+  onStatusChange,
+  selectedCount,
+  onCreate,
+  onDelete,
+}: PackagesToolbarProps) {
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
   return (
     <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
       <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
@@ -25,19 +38,38 @@ export function PackagesToolbar({ searchValue, onSearchChange, status, onStatusC
             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#587267]"
           />
           <Input
-            aria-label="Tìm theo mã gói"
-            placeholder="Tìm theo mã gói..."
+            ref={searchInputRef}
+            aria-label="Tìm theo mã hoặc tên gói"
+            placeholder="Tìm theo mã hoặc tên gói..."
             value={searchValue}
             onChange={(event) => onSearchChange(event.target.value)}
-            className="h-11 rounded-xl border-[#e0e9e2] bg-white pl-10 shadow-none focus-visible:border-[#217a58] focus-visible:ring-[#217a58]/15"
+            className="h-11 rounded-xl border-[#e0e9e2] bg-white pl-10 pr-12 shadow-none focus-visible:border-[#217a58] focus-visible:ring-[#217a58]/15"
           />
+          {searchValue && (
+            <button
+              type="button"
+              aria-label="Xóa nội dung tìm kiếm"
+              onClick={() => {
+                onSearchClear();
+                searchInputRef.current?.focus();
+              }}
+              className="absolute right-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-xl text-[#587267] hover:text-[#173c32] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#217a58]"
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          )}
         </div>
         <PackageStatusFilter value={status} onChange={onStatusChange} />
       </div>
       {selectedCount > 0 && (
         <div className="ml-auto flex items-center gap-3">
           <p className="text-sm text-[#587267]">Đã chọn {selectedCount} gói</p>
-          <Button type="button" variant="outline" className="h-11 rounded-xl border-[#f1cfca] text-[#b42318] hover:bg-[#fff4f2]" onClick={onDelete}>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 rounded-xl border-[#f1cfca] text-[#b42318] hover:bg-[#fff4f2]"
+            onClick={onDelete}
+          >
             <Trash2 size={16} aria-hidden="true" /> Xóa đã chọn
           </Button>
         </div>

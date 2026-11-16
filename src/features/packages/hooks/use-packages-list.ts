@@ -1,34 +1,42 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getErrorMessage } from "@/shared/errors";
 import { packagesService } from "../services/packages.service";
-import type { PackageListResponse, PackageStatusFilter } from "../types";
+import type {
+  PackageListResponse,
+  PackageStatus,
+  PackageStatusFilter,
+} from "../types";
+
+const MIN_LOADING_DURATION_MS = 600;
 
 interface PackagesListOptions {
   page: number;
   limit: number;
   status: PackageStatusFilter;
-  code: string;
+  search: string;
 }
 
 export function usePackagesList({
   page,
   limit,
   status,
-  code,
+  search,
 }: PackagesListOptions) {
   const [retryCount, setRetryCount] = useState(0);
-  const queryKey = JSON.stringify([page, limit, status, code, retryCount]);
+  const hasFinishedFirstLoad = useRef(false);
+  const queryKey = JSON.stringify([page, limit, status, search, retryCount]);
   const [result, setResult] = useState<{
     key: string;
     data: PackageListResponse | null;
     error: string | null;
-    loading: boolean;
-  }>({ key: "", data: null, error: null, loading: true });
+  }>({ key: "", data: null, error: null });
 
   useEffect(() => {
     const controller = new AbortController();
     let cancelled = false;
-    setResult({ key: queryKey, data: null, error: null, loading: true });
+    let loadingTimer: number | undefined;
+    const startedAt = performance.now();
+    const isFirstLoad = !hasFinishedFirstLoad.current;
 
     async function load() {
       try {
@@ -37,25 +45,39 @@ export function usePackagesList({
             page,
             limit,
             ...(status ? { status } : {}),
-            ...(code ? { code } : {}),
+            ...(search ? { search } : {}),
           },
           controller.signal,
         );
-        if (!cancelled)
-          setResult({
-            key: queryKey,
-            data: result,
-            error: null,
-            loading: false,
-          });
+        if (!cancelled) {
+          const finishLoading = () => {
+            hasFinishedFirstLoad.current = true;
+            setResult({
+              key: queryKey,
+              data: result,
+              error: null,
+            });
+          };
+          const remaining = isFirstLoad
+            ? Math.max(
+                0,
+                MIN_LOADING_DURATION_MS - (performance.now() - startedAt),
+              )
+            : 0;
+          if (remaining > 0) {
+            loadingTimer = window.setTimeout(finishLoading, remaining);
+          } else {
+            finishLoading();
+          }
+        }
       } catch (cause: unknown) {
         if (!cancelled) {
-          setResult({
+          hasFinishedFirstLoad.current = true;
+          setResult((current) => ({
             key: queryKey,
-            data: null,
+            data: current.data,
             error: getErrorMessage(cause),
-            loading: false,
-          });
+          }));
         }
       }
     }
@@ -63,22 +85,37 @@ export function usePackagesList({
     void load();
     return () => {
       cancelled = true;
-      controller.abort();
+      window.clearTimeout(loadingTimer);
+      // controller.abort();
     };
-  }, [page, limit, status, code, queryKey]);
+  }, [page, limit, status, search, queryKey]);
 
   function retry() {
     setRetryCount((current) => current + 1);
   }
 
-  const current =
-    result.key === queryKey
-      ? result
-      : { data: null, error: null, loading: true };
+  function updateDisplayedStatus(id: string, status: PackageStatus) {
+    setResult((current) => ({
+      ...current,
+      data: current.data
+        ? {
+            ...current.data,
+            items: current.data.items.map((item) =>
+              item.id === id ? { ...item, status } : item,
+            ),
+          }
+        : null,
+    }));
+  }
+
+  const isCurrent = result.key === queryKey;
+  const error = isCurrent ? result.error : null;
   return {
-    data: current.data,
-    loading: current.loading,
-    error: current.error,
+    data: isCurrent && !error ? result.data : null,
+    displayData: result.data,
+    loading: !hasFinishedFirstLoad.current && !error,
+    error,
     retry,
+    updateDisplayedStatus,
   };
 }

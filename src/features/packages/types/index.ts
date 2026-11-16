@@ -39,7 +39,7 @@ export interface ListPackagesQuery {
   page?: number;
   limit?: number;
   status?: PackageStatus;
-  code?: string;
+  search?: string;
 }
 
 export interface PackagePayload {
