@@ -1,4 +1,4 @@
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PackageStatusFilter } from "./package-status-filter";
@@ -11,9 +11,10 @@ interface PackagesToolbarProps {
   onStatusChange: (status: StatusFilterValue) => void;
   selectedCount: number;
   onCreate: () => void;
+  onDelete: () => void;
 }
 
-export function PackagesToolbar({ searchValue, onSearchChange, status, onStatusChange, selectedCount, onCreate }: PackagesToolbarProps) {
+export function PackagesToolbar({ searchValue, onSearchChange, status, onStatusChange, selectedCount, onCreate, onDelete }: PackagesToolbarProps) {
   return (
     <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
       <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
@@ -34,7 +35,12 @@ export function PackagesToolbar({ searchValue, onSearchChange, status, onStatusC
         <PackageStatusFilter value={status} onChange={onStatusChange} />
       </div>
       {selectedCount > 0 && (
-        <p className="ml-auto text-sm text-[#587267]">Đã chọn {selectedCount} gói</p>
+        <div className="ml-auto flex items-center gap-3">
+          <p className="text-sm text-[#587267]">Đã chọn {selectedCount} gói</p>
+          <Button type="button" variant="outline" className="h-11 rounded-xl border-[#f1cfca] text-[#b42318] hover:bg-[#fff4f2]" onClick={onDelete}>
+            <Trash2 size={16} aria-hidden="true" /> Xóa đã chọn
+          </Button>
+        </div>
       )}
       <Button
         type="button"

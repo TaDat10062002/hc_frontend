@@ -32,7 +32,6 @@ export function usePackagesList({
 
     async function load() {
       try {
-        console.log("bvbvvbvbvbvbvb");
         const result = await packagesService.list(
           {
             page,
@@ -50,8 +49,6 @@ export function usePackagesList({
             loading: false,
           });
       } catch (cause: unknown) {
-        console.log(cause);
-        console.log("asxsxaxaxasxasx");
         if (!cancelled) {
           setResult({
             key: queryKey,
@@ -66,7 +63,7 @@ export function usePackagesList({
     void load();
     return () => {
       cancelled = true;
-      // controller.abort();
+      controller.abort();
     };
   }, [page, limit, status, code, queryKey]);
 

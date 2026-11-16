@@ -1,4 +1,4 @@
-import { useLayoutEffect, type RefObject } from "react";
+import { useLayoutEffect, useRef, type RefObject } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Package, X } from "lucide-react";
 import { toast } from "sonner";
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getErrorMessage, isApiError } from "@/shared/errors";
 import { usePermissionCatalog } from "../hooks/use-permission-catalog";
+import { getPackageErrorMessage } from "../package-error";
 import { toPackagePayload } from "../package-form";
 import { PermissionMatrix } from "./permission-matrix";
 import type { PackageDetail, PackageFormFields, PackagePayload } from "../types";
@@ -20,6 +21,7 @@ interface PackageFormDialogProps {
   isOpen: boolean;
   editingPackage: PackageDetail | null;
   onCreate: (payload: PackagePayload) => Promise<void>;
+  onUpdate: (id: string, payload: PackagePayload) => Promise<void>;
   onClose: () => void;
 }
 
@@ -28,8 +30,11 @@ export function PackageFormDialog({
   isOpen,
   editingPackage,
   onCreate,
+  onUpdate,
   onClose,
 }: PackageFormDialogProps) {
+  const readOnly = editingPackage?.status === "ACTIVE";
+  const saveRequestRef = useRef(false);
   const { catalog, loading, error, retry } = usePermissionCatalog(isOpen);
   const {
     register,
@@ -77,10 +82,19 @@ export function PackageFormDialog({
   }
 
   async function submit(values: PackageFormFields) {
-    if (!catalog || hasUnknownCodes || editingPackage) return;
+    if (!catalog || hasUnknownCodes || readOnly || saveRequestRef.current) return;
+    saveRequestRef.current = true;
 
     try {
-      await onCreate(toPackagePayload(values));
+      const payload = toPackagePayload(values);
+      if (editingPackage) {
+        await onUpdate(editingPackage.id, {
+          ...payload,
+          description: values.description.trim() || null,
+        });
+      } else {
+        await onCreate(payload);
+      }
       closeDialog();
     } catch (cause: unknown) {
       if (isApiError(cause)) {
@@ -89,13 +103,19 @@ export function PackageFormDialog({
             setError(field, { type: "server", message: messages[0] });
           }
         }
-        if (cause.status === 409) {
+        if (cause.status === 409 && /code already exists/i.test(cause.message)) {
           setError("code", { type: "server", message: "Mã gói đã tồn tại." });
           toast.error("Mã gói đã tồn tại.");
           return;
         }
+        if (cause.status === 409) {
+          toast.error(getPackageErrorMessage(cause));
+          return;
+        }
       }
       toast.error(getErrorMessage(cause));
+    } finally {
+      saveRequestRef.current = false;
     }
   }
 
@@ -121,14 +141,16 @@ export function PackageFormDialog({
           </span>
           <div>
             <h2 id="package-dialog-title" className="text-xl font-bold">
-              {editingPackage ? "Chi tiết gói" : "Tạo gói mới"}
+              {readOnly ? "Chi tiết gói" : editingPackage ? "Sửa gói" : "Tạo gói mới"}
             </h2>
             <p
               id="package-dialog-description"
               className="mt-1 text-sm leading-5 text-[#587267]"
             >
               {editingPackage
-                ? "Thông tin và quyền đang lưu cho gói."
+                ? readOnly
+                  ? "Thông tin và quyền đang lưu cho gói."
+                  : "Cập nhật thông tin và quyền của gói."
                 : "Nhập thông tin và chọn quyền cho gói mới."}
             </p>
           </div>
@@ -176,8 +198,8 @@ export function PackageFormDialog({
               </label>
               <Input
                 id="package-code"
-                autoFocus={!editingPackage}
-                disabled={!!editingPackage}
+                autoFocus={!readOnly}
+                disabled={readOnly}
                 placeholder="Ví dụ: BASIC"
                 className={fieldClassName}
                 aria-invalid={!!errors.code}
@@ -211,7 +233,7 @@ export function PackageFormDialog({
               <Input
                 id="package-name"
                 placeholder="Tên gói"
-                disabled={!!editingPackage}
+                disabled={readOnly}
                 className={fieldClassName}
                 aria-invalid={!!errors.name}
                 aria-describedby={
@@ -246,7 +268,7 @@ export function PackageFormDialog({
                 placeholder="Mô tả ngắn về gói"
                 className="mt-2 min-h-[120px] w-full min-w-0 max-w-full resize-y rounded-xl border border-[#dfe9e2] bg-white px-3 py-3 text-sm leading-6 outline-none placeholder:text-neutral-400 focus-visible:border-[#217a58] focus-visible:ring-2 focus-visible:ring-[#217a58]/15 disabled:pointer-events-none disabled:resize-none disabled:bg-[#f5f9f6] disabled:text-[#587267]"
                 {...register("description")}
-                disabled={!!editingPackage}
+                disabled={readOnly}
               />
             </div>
             <div>
@@ -261,7 +283,7 @@ export function PackageFormDialog({
                 type="number"
                 min={1}
                 step={1}
-                disabled={!!editingPackage}
+                disabled={readOnly}
                 className={fieldClassName}
                 aria-invalid={!!errors.maxUsers}
                 aria-describedby={
@@ -290,7 +312,7 @@ export function PackageFormDialog({
             loading={loading}
             error={error}
             onRetry={retry}
-            readOnly={!!editingPackage}
+            readOnly={readOnly}
             selectedCodes={selectedCodes}
             onChange={(codes) =>
               setValue("permissionCodes", codes, { shouldDirty: true })
@@ -318,13 +340,15 @@ export function PackageFormDialog({
           >
             {editingPackage ? "Đóng" : "Hủy"}
           </Button>
-          {!editingPackage && (
+          {!readOnly && (
             <Button
               type="submit"
               disabled={!catalog || loading || hasUnknownCodes || isSubmitting}
               className="h-11 rounded-xl bg-[#217a58] px-5 text-white hover:bg-[#19694b]"
             >
-              {isSubmitting ? "Đang tạo..." : "Tạo gói"}
+              {isSubmitting
+                ? editingPackage ? "Đang lưu..." : "Đang tạo..."
+                : editingPackage ? "Lưu thay đổi" : "Tạo gói"}
             </Button>
           )}
         </div>

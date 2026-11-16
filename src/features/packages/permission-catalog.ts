@@ -13,8 +13,9 @@ const groupNames: Record<string, string> = {
 
 export function groupPermissionCatalog(items: CatalogItem[]): PermissionModule[] {
   const groups = new Map<string, PermissionModule>();
+  const orderByCode = new Map(items.map((item) => [item.code, item.displayOrder]));
 
-  for (const item of [...items].sort((a, b) => a.displayOrder - b.displayOrder)) {
+  for (const item of items) {
     let group = groups.get(item.groupCode);
     if (!group) {
       group = {
@@ -27,7 +28,12 @@ export function groupPermissionCatalog(items: CatalogItem[]): PermissionModule[]
     group.permissions.push({ code: item.code, name: item.name });
   }
 
-  return [...groups.values()];
+  return [...groups.values()].map((group) => ({
+    ...group,
+    permissions: group.permissions.sort(
+      (a, b) => (orderByCode.get(a.code) ?? 0) - (orderByCode.get(b.code) ?? 0),
+    ),
+  }));
 }
 
 export function togglePermissionCodes(

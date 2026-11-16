@@ -1,5 +1,6 @@
 import type { MouseEvent } from "react";
 import { Eye, Pencil } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import {
   Pagination,
   PaginationContent,
@@ -30,6 +31,8 @@ interface PackagesTableProps {
   onPageChange: (page: number) => void;
   onEdit: (item: PackageSummary) => void;
   loadingDetailId: string | null;
+  onChangeStatus: (item: PackageSummary) => void;
+  changingStatusId: string | null;
 }
 
 export function formatPackageDate(value: string): string {
@@ -50,8 +53,12 @@ export function PackagesTable({
   onPageChange,
   onEdit,
   loadingDetailId,
+  onChangeStatus,
+  changingStatusId,
 }: PackagesTableProps) {
-  const visibleIds = rows.map((item) => item.id);
+  const visibleIds = rows
+    .filter((item) => item.status === "INACTIVE")
+    .map((item) => item.id);
   const selectedVisibleCount = visibleIds.filter((id) =>
     selectedIds.includes(id),
   ).length;
@@ -77,14 +84,14 @@ export function PackagesTable({
 
   return (
     <div className="mt-6 overflow-hidden rounded-2xl bg-white shadow-[0_12px_32px_rgba(23,60,50,0.055)]">
-      <Table className="min-w-[1180px]">
+      <Table className="min-w-[1140px]">
         <TableCaption>Danh sách gói · {pagination.total} gói</TableCaption>
         <TableHeader className="bg-[#f5f9f6]">
           <TableRow className="hover:bg-[#f5f9f6]">
             <TableHead scope="col" className="w-12 px-4">
               <input
                 type="checkbox"
-                aria-label="Chọn tất cả gói đang hiển thị"
+                aria-label="Chọn tất cả gói ngừng hoạt động đang hiển thị"
                 disabled={visibleIds.length === 0}
                 checked={
                   visibleIds.length > 0 &&
@@ -121,8 +128,8 @@ export function PackagesTable({
             <TableHead scope="col" className={headingClassName}>
               Ngày tạo
             </TableHead>
-            <TableHead scope="col" className={headingClassName}>
-              Ngày cập nhật
+            <TableHead scope="col" className={`${headingClassName} text-center`}>
+              Hành động
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -133,11 +140,12 @@ export function PackagesTable({
                 <input
                   type="checkbox"
                   aria-label={`Chọn gói ${item.name}`}
+                  disabled={item.status !== "INACTIVE"}
                   checked={selectedIds.includes(item.id)}
                   onChange={(event) =>
                     onToggleSelection([item.id], event.target.checked)
                   }
-                  className="size-4 cursor-pointer accent-[#217a58]"
+                  className="size-4 cursor-pointer accent-[#217a58] disabled:cursor-not-allowed disabled:opacity-40"
                 />
               </TableCell>
               <TableCell>
@@ -181,8 +189,19 @@ export function PackagesTable({
               <TableCell className="whitespace-nowrap text-[#587267] tabular-nums">
                 {formatPackageDate(item.createdAt)}
               </TableCell>
-              <TableCell className="whitespace-nowrap text-[#587267] tabular-nums">
-                {formatPackageDate(item.updatedAt)}
+              <TableCell className="text-center">
+                <Switch
+                  checked={item.status === "ACTIVE"}
+                  disabled={changingStatusId !== null}
+                  onCheckedChange={() => onChangeStatus(item)}
+                  aria-label={
+                    changingStatusId === item.id
+                      ? `Đang cập nhật trạng thái gói ${item.name}`
+                      : item.status === "ACTIVE"
+                        ? `Ngừng hoạt động gói ${item.name}`
+                        : `Kích hoạt gói ${item.name}`
+                  }
+                />
               </TableCell>
             </TableRow>
           ))}
