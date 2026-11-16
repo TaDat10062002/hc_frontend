@@ -120,7 +120,7 @@ export function AdminLayout() {
             QUẢN TRỊ
           </p>
           <NavLink
-            to="/admin/packages"
+            to="/packages"
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#217a58] ${
                 isActive

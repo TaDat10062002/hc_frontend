@@ -22,9 +22,9 @@ export function AppRouter() {
 
         {/* Kiểm tra session và role trước khi hiển thị toàn bộ khu vực admin. */}
         <Route element={<ProtectedRoute />}>
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<AdminPage />} />
-            <Route path="packages" element={<PackagesPage />} />
+          <Route element={<AdminLayout />}>
+            <Route path="/admin" element={<AdminPage />} />
+            <Route path="/packages" element={<PackagesPage />} />
           </Route>
         </Route>
 
