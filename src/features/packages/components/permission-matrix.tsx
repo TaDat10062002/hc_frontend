@@ -12,6 +12,7 @@ interface PermissionMatrixProps {
   loading: boolean;
   error: string | null;
   onRetry: () => void;
+  readOnly: boolean;
   selectedCodes: string[];
   onChange: (codes: string[]) => void;
 }
@@ -21,6 +22,7 @@ export function PermissionMatrix({
   loading,
   error,
   onRetry,
+  readOnly,
   selectedCodes,
   onChange,
 }: PermissionMatrixProps) {
@@ -96,6 +98,7 @@ export function PermissionMatrix({
             </div>
             <Switch
               checked={allSelected}
+          disabled={readOnly}
               onCheckedChange={(checked) => onChange(checked ? allCodes : [])}
               aria-label="Chọn tất cả quyền của mọi module"
             />
@@ -131,6 +134,7 @@ export function PermissionMatrix({
                     </div>
                     <Switch
                       checked={moduleSelected}
+                  disabled={readOnly}
                       onCheckedChange={(checked) => setModule(codes, checked)}
                       aria-label={`Chọn tất cả quyền của module ${module.name}`}
                     />
@@ -146,6 +150,7 @@ export function PermissionMatrix({
                         </span>
                         <Switch
                           checked={selected.has(permission.code)}
+                      disabled={readOnly}
                           onCheckedChange={(checked) =>
                             setPermission(permission.code, checked)
                           }

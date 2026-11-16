@@ -1,4 +1,5 @@
 import type { MouseEvent } from "react";
+import { Eye, Pencil } from "lucide-react";
 import {
   Pagination,
   PaginationContent,
@@ -27,6 +28,8 @@ interface PackagesTableProps {
   selectedIds: string[];
   onToggleSelection: (ids: string[], checked: boolean) => void;
   onPageChange: (page: number) => void;
+  onEdit: (item: PackageSummary) => void;
+  loadingDetailId: string | null;
 }
 
 export function formatPackageDate(value: string): string {
@@ -45,6 +48,8 @@ export function PackagesTable({
   selectedIds,
   onToggleSelection,
   onPageChange,
+  onEdit,
+  loadingDetailId,
 }: PackagesTableProps) {
   const visibleIds = rows.map((item) => item.id);
   const selectedVisibleCount = visibleIds.filter((id) =>
@@ -136,9 +141,20 @@ export function PackagesTable({
                 />
               </TableCell>
               <TableCell>
-                <span className="inline-flex rounded-lg bg-[#eaf5ee] px-2.5 py-1 font-mono text-xs font-bold tracking-wide text-[#176746]">
-                  {item.code}
-                </span>
+                <button
+                  type="button"
+                  disabled={loadingDetailId !== null}
+                  onClick={() => onEdit(item)}
+                  aria-label={`Xem cấu hình gói ${item.name}`}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#eaf5ee] px-2.5 py-1 font-mono text-xs font-bold tracking-wide text-[#176746] underline underline-offset-2 hover:bg-[#d9eee0] focus-visible:outline-2 focus-visible:outline-[#217a58] disabled:cursor-wait disabled:opacity-50"
+                >
+                  {loadingDetailId === item.id ? "Đang tải..." : item.code}
+                  {item.status === "ACTIVE" ? (
+                    <Eye size={12} aria-hidden="true" className="shrink-0" />
+                  ) : (
+                    <Pencil size={12} aria-hidden="true" className="shrink-0" />
+                  )}
+                </button>
               </TableCell>
               <TableCell className="font-medium text-[#173c32]">
                 {item.name}

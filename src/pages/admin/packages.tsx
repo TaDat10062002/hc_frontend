@@ -1,10 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PackageFormDialog } from "@/features/packages/components/package-form-dialog";
 import { PackagesTable } from "@/features/packages/components/packages-table";
 import { PackagesToolbar } from "@/features/packages/components/packages-toolbar";
 import { usePackagesList } from "@/features/packages/hooks/use-packages-list";
-import type { PackageStatusFilter } from "@/features/packages/types";
+import { packagesService } from "@/features/packages/services/packages.service";
+import type {
+  PackageDetail,
+  PackagePayload,
+  PackageStatusFilter,
+  PackageSummary,
+} from "@/features/packages/types";
+import { getErrorMessage, isApiError } from "@/shared/errors";
 
 export function PackagesPage() {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -14,12 +22,20 @@ export function PackagesPage() {
   const [code, setCode] = useState("");
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [editingPackage, setEditingPackage] = useState<PackageDetail | null>(null);
+  const [loadingDetailId, setLoadingDetailId] = useState<string | null>(null);
   const { data, loading, error, retry } = usePackagesList({
     page,
     limit: 10,
     status,
     code,
   });
+
+  useLayoutEffect(() => {
+    if (formOpen && !dialogRef.current?.open) {
+      dialogRef.current?.showModal();
+    }
+  }, [formOpen, editingPackage]);
 
   useEffect(() => {
     const nextCode = searchInput.trim();
@@ -42,8 +58,38 @@ export function PackagesPage() {
   }, [data, page]);
 
   function openCreate() {
+    setEditingPackage(null);
     setFormOpen(true);
-    dialogRef.current?.showModal();
+  }
+
+  async function createPackage(payload: PackagePayload) {
+    await packagesService.create(payload);
+    setSearchInput("");
+    setCode("");
+    setStatus(null);
+    setPage(1);
+    setSelectedIds([]);
+    retry();
+    toast.success("Đã tạo gói thành công.");
+  }
+
+  async function openEdit(item: PackageSummary) {
+    if (loadingDetailId) return;
+    setLoadingDetailId(item.id);
+    try {
+      const detail = await packagesService.findOne(item.id);
+      setEditingPackage(detail);
+      setFormOpen(true);
+    } catch (cause: unknown) {
+      if (isApiError(cause) && cause.status === 404) {
+        toast.error("Gói không còn tồn tại.");
+        retry();
+      } else {
+        toast.error(getErrorMessage(cause));
+      }
+    } finally {
+      setLoadingDetailId(null);
+    }
   }
 
   function changeStatus(nextStatus: PackageStatusFilter) {
@@ -112,15 +158,20 @@ export function PackagesPage() {
           selectedIds={selectedIds}
           onToggleSelection={toggleSelection}
           onPageChange={changePage}
+          onEdit={(item) => void openEdit(item)}
+          loadingDetailId={loadingDetailId}
         />
       )}
 
       <PackageFormDialog
         dialogRef={dialogRef}
         isOpen={formOpen}
-        editingPackage={null}
-        onSaveEdit={() => {}}
-        onClose={() => setFormOpen(false)}
+        editingPackage={editingPackage}
+        onCreate={createPackage}
+        onClose={() => {
+          setFormOpen(false);
+          setEditingPackage(null);
+        }}
       />
     </section>
   );

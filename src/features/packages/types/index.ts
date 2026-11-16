@@ -71,11 +71,11 @@ export interface PackageRow {
 
 export type PackageStatusFilter = PackageStatus | null;
 
-export interface CreatePackageFields {
+export interface PackageFormFields {
   code: string;
   name: string;
   description: string;
-  maxUser: number;
+  maxUsers: number;
   permissionCodes: string[];
 }
 

@@ -1,12 +1,14 @@
-import { useEffect, type RefObject } from "react";
+import { useLayoutEffect, type RefObject } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Package, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { getErrorMessage, isApiError } from "@/shared/errors";
 import { usePermissionCatalog } from "../hooks/use-permission-catalog";
+import { toPackagePayload } from "../package-form";
 import { PermissionMatrix } from "./permission-matrix";
-import type { CreatePackageFields, PackageRow } from "../types";
+import type { PackageDetail, PackageFormFields, PackagePayload } from "../types";
 
 const fieldClassName =
   "mt-2 h-11 rounded-xl border-[#dfe9e2] shadow-none focus-visible:border-[#217a58] focus-visible:ring-[#217a58]/15";
@@ -16,8 +18,8 @@ const errorClassName = "mt-1 text-xs text-[#b42318]";
 interface PackageFormDialogProps {
   dialogRef: RefObject<HTMLDialogElement | null>;
   isOpen: boolean;
-  editingPackage: PackageRow | null;
-  onSaveEdit: (originalCode: string, values: CreatePackageFields) => void;
+  editingPackage: PackageDetail | null;
+  onCreate: (payload: PackagePayload) => Promise<void>;
   onClose: () => void;
 }
 
@@ -25,7 +27,7 @@ export function PackageFormDialog({
   dialogRef,
   isOpen,
   editingPackage,
-  onSaveEdit,
+  onCreate,
   onClose,
 }: PackageFormDialogProps) {
   const { catalog, loading, error, retry } = usePermissionCatalog(isOpen);
@@ -35,13 +37,14 @@ export function PackageFormDialog({
     reset,
     control,
     setValue,
-    formState: { errors },
-  } = useForm<CreatePackageFields>({
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<PackageFormFields>({
     defaultValues: {
       code: "",
       name: "",
       description: "",
-      maxUser: 1,
+      maxUsers: 1,
       permissionCodes: [],
     },
   });
@@ -49,21 +52,21 @@ export function PackageFormDialog({
   const knownCodes = new Set(catalog?.map((item) => item.code) ?? []);
   const hasUnknownCodes = selectedCodes.some((code) => !knownCodes.has(code));
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     reset(
       editingPackage
         ? {
             code: editingPackage.code,
             name: editingPackage.name,
-            description: editingPackage.description,
-            maxUser: editingPackage.maxUser,
+            description: editingPackage.description ?? "",
+            maxUsers: editingPackage.maxUsers,
             permissionCodes: editingPackage.permissionCodes,
           }
         : {
             code: "",
             name: "",
             description: "",
-            maxUser: 1,
+            maxUsers: 1,
             permissionCodes: [],
           },
     );
@@ -73,15 +76,27 @@ export function PackageFormDialog({
     dialogRef.current?.close();
   }
 
-  function previewSubmit(values: CreatePackageFields) {
-    if (!catalog || hasUnknownCodes) return;
-    if (editingPackage) {
-      onSaveEdit(editingPackage.code, values);
-      toast.info("Đã cập nhật dữ liệu mẫu. Chưa gọi API.");
-    } else {
-      toast.info("Đây là giao diện mẫu. Gói chưa được lưu.");
+  async function submit(values: PackageFormFields) {
+    if (!catalog || hasUnknownCodes || editingPackage) return;
+
+    try {
+      await onCreate(toPackagePayload(values));
+      closeDialog();
+    } catch (cause: unknown) {
+      if (isApiError(cause)) {
+        for (const [field, messages] of Object.entries(cause.details ?? {})) {
+          if (field === "code" || field === "name" || field === "description" || field === "maxUsers" || field === "permissionCodes") {
+            setError(field, { type: "server", message: messages[0] });
+          }
+        }
+        if (cause.status === 409) {
+          setError("code", { type: "server", message: "Mã gói đã tồn tại." });
+          toast.error("Mã gói đã tồn tại.");
+          return;
+        }
+      }
+      toast.error(getErrorMessage(cause));
     }
-    closeDialog();
   }
 
   return (
@@ -91,6 +106,9 @@ export function PackageFormDialog({
       aria-labelledby="package-dialog-title"
       aria-describedby="package-dialog-description"
       className="m-auto w-[calc(100%-2rem)] max-w-[1480px] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border-0 bg-white p-0 text-[#173c32] shadow-2xl backdrop:bg-[#102b21]/50"
+      onCancel={(event) => {
+        if (isSubmitting) event.preventDefault();
+      }}
       onClose={() => {
         reset();
         onClose();
@@ -103,15 +121,15 @@ export function PackageFormDialog({
           </span>
           <div>
             <h2 id="package-dialog-title" className="text-xl font-bold">
-              {editingPackage ? "Chỉnh sửa gói" : "Tạo gói mới"}
+              {editingPackage ? "Chi tiết gói" : "Tạo gói mới"}
             </h2>
             <p
               id="package-dialog-description"
               className="mt-1 text-sm leading-5 text-[#587267]"
             >
               {editingPackage
-                ? "Chỉnh sửa thông tin và quyền của gói trong dữ liệu mẫu."
-                : "Nhập thông tin gói. Dữ liệu chưa được lưu ở bản xem trước."}
+                ? "Thông tin và quyền đang lưu cho gói."
+                : "Nhập thông tin và chọn quyền cho gói mới."}
             </p>
           </div>
         </div>
@@ -120,6 +138,7 @@ export function PackageFormDialog({
           variant="outline"
           size="sm"
           aria-label="Đóng"
+          disabled={isSubmitting}
           className="size-11 shrink-0 rounded-xl border-[#dde9df] bg-white p-0"
           onClick={closeDialog}
         >
@@ -128,7 +147,7 @@ export function PackageFormDialog({
       </div>
 
       <form
-        onSubmit={handleSubmit(previewSubmit)}
+        onSubmit={handleSubmit(submit)}
         noValidate
         className="px-6 py-6"
       >
@@ -157,14 +176,20 @@ export function PackageFormDialog({
               </label>
               <Input
                 id="package-code"
-                autoFocus
+                autoFocus={!editingPackage}
+                disabled={!!editingPackage}
                 placeholder="Ví dụ: BASIC"
                 className={fieldClassName}
                 aria-invalid={!!errors.code}
                 aria-describedby={
                   errors.code ? "package-code-error" : undefined
                 }
-                {...register("code", { required: "Vui lòng nhập mã gói." })}
+                {...register("code", {
+                  setValueAs: (value: string) => value.trim(),
+                  required: "Vui lòng nhập mã gói.",
+                  maxLength: { value: 100, message: "Mã gói tối đa 100 ký tự." },
+                  pattern: { value: /^[A-Za-z0-9_]+$/, message: "Mã gói chỉ gồm chữ, số và dấu gạch dưới." },
+                })}
               />
               {errors.code && (
                 <p
@@ -186,12 +211,17 @@ export function PackageFormDialog({
               <Input
                 id="package-name"
                 placeholder="Tên gói"
+                disabled={!!editingPackage}
                 className={fieldClassName}
                 aria-invalid={!!errors.name}
                 aria-describedby={
                   errors.name ? "package-name-error" : undefined
                 }
-                {...register("name", { required: "Vui lòng nhập tên gói." })}
+                {...register("name", {
+                  setValueAs: (value: string) => value.trim(),
+                  required: "Vui lòng nhập tên gói.",
+                  maxLength: { value: 150, message: "Tên gói tối đa 150 ký tự." },
+                })}
               />
               {errors.name && (
                 <p
@@ -214,8 +244,9 @@ export function PackageFormDialog({
                 id="package-description"
                 rows={4}
                 placeholder="Mô tả ngắn về gói"
-                className="mt-2 min-h-[120px] w-full min-w-0 max-w-full resize-y rounded-xl border border-[#dfe9e2] bg-white px-3 py-3 text-sm leading-6 outline-none placeholder:text-neutral-400 focus-visible:border-[#217a58] focus-visible:ring-2 focus-visible:ring-[#217a58]/15"
+                className="mt-2 min-h-[120px] w-full min-w-0 max-w-full resize-y rounded-xl border border-[#dfe9e2] bg-white px-3 py-3 text-sm leading-6 outline-none placeholder:text-neutral-400 focus-visible:border-[#217a58] focus-visible:ring-2 focus-visible:ring-[#217a58]/15 disabled:pointer-events-none disabled:resize-none disabled:bg-[#f5f9f6] disabled:text-[#587267]"
                 {...register("description")}
+                disabled={!!editingPackage}
               />
             </div>
             <div>
@@ -230,24 +261,26 @@ export function PackageFormDialog({
                 type="number"
                 min={1}
                 step={1}
+                disabled={!!editingPackage}
                 className={fieldClassName}
-                aria-invalid={!!errors.maxUser}
+                aria-invalid={!!errors.maxUsers}
                 aria-describedby={
-                  errors.maxUser ? "package-max-user-error" : undefined
+                  errors.maxUsers ? "package-max-user-error" : undefined
                 }
-                {...register("maxUser", {
+                {...register("maxUsers", {
                   valueAsNumber: true,
-                  required: "Vui lòng nhập số người dùng tối đa.",
-                  min: { value: 1, message: "Số người dùng phải lớn hơn 0." },
+                  validate: (value) =>
+                    (Number.isInteger(value) && value >= 1) ||
+                    "Số người dùng phải là số nguyên dương.",
                 })}
               />
-              {errors.maxUser && (
+              {errors.maxUsers && (
                 <p
                   id="package-max-user-error"
                   role="alert"
                   className={errorClassName}
                 >
-                  {errors.maxUser.message}
+                  {errors.maxUsers.message}
                 </p>
               )}
             </div>
@@ -257,11 +290,17 @@ export function PackageFormDialog({
             loading={loading}
             error={error}
             onRetry={retry}
+            readOnly={!!editingPackage}
             selectedCodes={selectedCodes}
             onChange={(codes) =>
               setValue("permissionCodes", codes, { shouldDirty: true })
             }
           />
+          {errors.permissionCodes && (
+            <p role="alert" className="text-sm text-[#b42318]">
+              {errors.permissionCodes.message}
+            </p>
+          )}
           {catalog && hasUnknownCodes && (
             <p role="alert" className="text-sm text-[#b42318]">
               Gói có mã quyền không còn trong danh mục. Vui lòng kiểm tra trước
@@ -273,18 +312,21 @@ export function PackageFormDialog({
           <Button
             type="button"
             variant="outline"
+            disabled={isSubmitting}
             className="h-11 rounded-xl px-5"
             onClick={closeDialog}
           >
-            Hủy
+            {editingPackage ? "Đóng" : "Hủy"}
           </Button>
-          <Button
-            type="submit"
-            disabled={!catalog || loading || hasUnknownCodes}
-            className="h-11 rounded-xl bg-[#217a58] px-5 text-white hover:bg-[#19694b]"
-          >
-            {editingPackage ? "Lưu thay đổi" : "Tạo gói"}
-          </Button>
+          {!editingPackage && (
+            <Button
+              type="submit"
+              disabled={!catalog || loading || hasUnknownCodes || isSubmitting}
+              className="h-11 rounded-xl bg-[#217a58] px-5 text-white hover:bg-[#19694b]"
+            >
+              {isSubmitting ? "Đang tạo..." : "Tạo gói"}
+            </Button>
+          )}
         </div>
       </form>
     </dialog>
