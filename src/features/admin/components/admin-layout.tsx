@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { LifeBuoy, LogOut, Menu, Package, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ export function AdminLayout() {
   const [formError, setFormError] = useState("");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const navigate = useNavigate();
+  const location = useLocation();
   useEffect(() => {
     if (panel) dialogRef.current?.showModal();
   }, [panel]);
@@ -136,16 +137,23 @@ export function AdminLayout() {
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-18 shrink-0 items-center justify-between border-b border-[#dce9df] bg-white px-5 md:px-8">
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label={sidebarOpen ? "Đóng thanh bên" : "Mở thanh bên"}
-            aria-expanded={sidebarOpen}
-            aria-controls="admin-sidebar"
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-          >
-            <Menu size={18} />
-          </Button>
+          <div className="flex min-w-0 items-center gap-4">
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label={sidebarOpen ? "Đóng thanh bên" : "Mở thanh bên"}
+              aria-expanded={sidebarOpen}
+              aria-controls="admin-sidebar"
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+            >
+              <Menu size={18} />
+            </Button>
+            {location.pathname === "/packages" && (
+              <h1 id="packages-title" className="truncate text-lg font-bold tracking-tight text-[#173c32]">
+                Quản lý gói
+              </h1>
+            )}
+          </div>
           {user?.role === "SUPERADMIN" && (
             <details className="relative">
               <summary

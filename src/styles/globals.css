@@ -29,6 +29,11 @@ body {
   color: var(--foreground);
 }
 
+html:has(dialog[data-package-dialog][open], dialog[data-package-delete-dialog][open]),
+body:has(dialog[data-package-dialog][open], dialog[data-package-delete-dialog][open]) {
+  overflow: hidden;
+}
+
 * {
   box-sizing: border-box;
 }
