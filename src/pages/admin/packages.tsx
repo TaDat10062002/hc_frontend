@@ -1,100 +1,126 @@
-import { useRef, useState } from "react";
-import { toast } from "sonner";
-import { PackagesToolbar } from "@/features/packages/components/packages-toolbar";
-import { PackagesTable } from "@/features/packages/components/packages-table";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { PackageFormDialog } from "@/features/packages/components/package-form-dialog";
-import { DeletePackagesDialog } from "@/features/packages/components/delete-packages-dialog";
-import { samplePackages } from "@/features/packages/packages-mock";
-import type {
-  CreatePackageFields,
-  PackageRow,
-  PackageSort,
-  PackageSortField,
-  PackageStatusFilter,
-} from "@/features/packages/types";
+import { PackagesTable } from "@/features/packages/components/packages-table";
+import { PackagesToolbar } from "@/features/packages/components/packages-toolbar";
+import { usePackagesList } from "@/features/packages/hooks/use-packages-list";
+import type { PackageStatusFilter } from "@/features/packages/types";
 
 export function PackagesPage() {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const deleteDialogRef = useRef<HTMLDialogElement>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [status, setStatus] = useState<PackageStatusFilter>(null);
-  const [sort, setSort] = useState<PackageSort>(null);
-  const [packages, setPackages] = useState<PackageRow[]>(samplePackages);
-  const [selectedCodes, setSelectedCodes] = useState<string[]>([]);
-  const [editingPackage, setEditingPackage] = useState<PackageRow | null>(null);
+  const [searchInput, setSearchInput] = useState("");
+  const [code, setCode] = useState("");
+  const [page, setPage] = useState(1);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const { data, loading, error, retry } = usePackagesList({
+    page,
+    limit: 10,
+    status,
+    code,
+  });
+
+  useEffect(() => {
+    const nextCode = searchInput.trim();
+    if (nextCode === code) return;
+    const timeout = window.setTimeout(() => {
+      setCode(nextCode);
+      setPage(1);
+    }, 300);
+    return () => window.clearTimeout(timeout);
+  }, [searchInput, code]);
+
+  useEffect(() => {
+    if (
+      data &&
+      data.pagination.totalPages > 0 &&
+      page > data.pagination.totalPages
+    ) {
+      setPage(data.pagination.totalPages);
+    }
+  }, [data, page]);
 
   function openCreate() {
-    setEditingPackage(null);
+    setFormOpen(true);
     dialogRef.current?.showModal();
   }
 
-  function openEdit(item: PackageRow) {
-    setEditingPackage(item);
-    dialogRef.current?.showModal();
+  function changeStatus(nextStatus: PackageStatusFilter) {
+    setStatus(nextStatus);
+    setPage(1);
+    setSelectedIds([]);
   }
 
-  function toggleSelection(codes: string[], checked: boolean) {
-    setSelectedCodes((current) => {
+  function changeSearch(nextSearch: string) {
+    setSearchInput(nextSearch);
+    setSelectedIds([]);
+  }
+
+  function changePage(nextPage: number) {
+    setPage(nextPage);
+    setSelectedIds([]);
+  }
+
+  function toggleSelection(ids: string[], checked: boolean) {
+    setSelectedIds((current) => {
       const next = new Set(current);
-      for (const code of codes) {
-        if (checked) next.add(code);
-        else next.delete(code);
+      for (const id of ids) {
+        if (checked) next.add(id);
+        else next.delete(id);
       }
       return [...next];
     });
   }
 
-  function deleteSelected() {
-    if (!selectedCodes.length) return;
-    setPackages((current) => current.filter((item) => !selectedCodes.includes(item.code)));
-    setSelectedCodes([]);
-    toast.info("Đã xóa gói khỏi dữ liệu mẫu. Chưa gọi API.");
-  }
-
-  function saveEdit(originalCode: string, values: CreatePackageFields) {
-    setPackages((current) => current.map((item) => item.code === originalCode
-      ? { ...item, code: values.code, name: values.name, description: values.description, maxUser: values.maxUser, permissionCodes: values.permissionCodes }
-      : item));
-    setSelectedCodes([]);
-  }
-
-  function toggleSort(field: PackageSortField) {
-    setSort((current) => ({
-      field,
-      direction:
-        current?.field === field && current.direction === "asc"
-          ? "desc"
-          : "asc",
-    }));
-  }
-
   return (
     <section aria-labelledby="packages-title" className="w-full pb-10 pt-2">
       <PackagesToolbar
+        searchValue={searchInput}
+        onSearchChange={changeSearch}
         status={status}
-        onStatusChange={setStatus}
-        selectedCount={selectedCodes.length}
-        onDeleteSelected={() => deleteDialogRef.current?.showModal()}
+        onStatusChange={changeStatus}
+        selectedCount={selectedIds.length}
         onCreate={openCreate}
       />
-      <PackagesTable
-        rows={packages}
-        status={status}
-        sort={sort}
-        selectedCodes={selectedCodes}
-        onToggleSelection={toggleSelection}
-        onEdit={openEdit}
-        onSort={toggleSort}
-      />
+
+      {loading && (
+        <p role="status" className="mt-6 text-sm text-[#587267]">
+          Đang tải danh sách gói...
+        </p>
+      )}
+      {error && (
+        <div
+          role="alert"
+          className="mt-6 rounded-xl border border-[#f1cfca] bg-[#fff4f2] p-4 text-sm text-[#9c2419]"
+        >
+          <p>Không thể tải danh sách gói. {error}</p>
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-3"
+            onClick={retry}
+          >
+            Thử lại
+          </Button>
+        </div>
+      )}
+      {!loading && data && (
+        <PackagesTable
+          rows={data.items}
+          pagination={data.pagination}
+          selectedIds={selectedIds}
+          onToggleSelection={toggleSelection}
+          onPageChange={changePage}
+        />
+      )}
+
       <PackageFormDialog
         dialogRef={dialogRef}
-        editingPackage={editingPackage}
-        onSaveEdit={saveEdit}
-        onClose={() => setEditingPackage(null)}
-      />
-      <DeletePackagesDialog
-        dialogRef={deleteDialogRef}
-        selectedPackages={packages.filter((item) => selectedCodes.includes(item.code))}
-        onConfirm={deleteSelected}
+        isOpen={formOpen}
+        editingPackage={null}
+        onSaveEdit={() => {}}
+        onClose={() => setFormOpen(false)}
       />
     </section>
   );

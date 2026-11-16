@@ -20,9 +20,10 @@ api.interceptors.response.use(
     }
 
     if (!error.response) {
-      const code = error.code === "ECONNABORTED" || error.code === "ETIMEDOUT"
-        ? ErrorCode.TIMEOUT
-        : ErrorCode.NETWORK_ERROR;
+      const code =
+        error.code === "ECONNABORTED" || error.code === "ETIMEDOUT"
+          ? ErrorCode.TIMEOUT
+          : ErrorCode.NETWORK_ERROR;
       return Promise.reject(new ApiError(code));
     }
 
@@ -35,7 +36,12 @@ api.interceptors.response.use(
       {},
     );
     return Promise.reject(
-      new ApiError(data?.code ?? ErrorCode.UNKNOWN, status, details, data?.message),
+      new ApiError(
+        data?.code ?? ErrorCode.UNKNOWN,
+        status,
+        details,
+        data?.message,
+      ),
     );
   },
 );

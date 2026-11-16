@@ -4,6 +4,7 @@ import { Package, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { usePermissionCatalog } from "../hooks/use-permission-catalog";
 import { PermissionMatrix } from "./permission-matrix";
 import type { CreatePackageFields, PackageRow } from "../types";
 
@@ -14,12 +15,20 @@ const errorClassName = "mt-1 text-xs text-[#b42318]";
 
 interface PackageFormDialogProps {
   dialogRef: RefObject<HTMLDialogElement | null>;
+  isOpen: boolean;
   editingPackage: PackageRow | null;
   onSaveEdit: (originalCode: string, values: CreatePackageFields) => void;
   onClose: () => void;
 }
 
-export function PackageFormDialog({ dialogRef, editingPackage, onSaveEdit, onClose }: PackageFormDialogProps) {
+export function PackageFormDialog({
+  dialogRef,
+  isOpen,
+  editingPackage,
+  onSaveEdit,
+  onClose,
+}: PackageFormDialogProps) {
+  const { catalog, loading, error, retry } = usePermissionCatalog(isOpen);
   const {
     register,
     handleSubmit,
@@ -37,17 +46,27 @@ export function PackageFormDialog({ dialogRef, editingPackage, onSaveEdit, onClo
     },
   });
   const selectedCodes = useWatch({ control, name: "permissionCodes" }) ?? [];
+  const knownCodes = new Set(catalog?.map((item) => item.code) ?? []);
+  const hasUnknownCodes = selectedCodes.some((code) => !knownCodes.has(code));
 
   useEffect(() => {
-    reset(editingPackage ? {
-      code: editingPackage.code,
-      name: editingPackage.name,
-      description: editingPackage.description,
-      maxUser: editingPackage.maxUser,
-      permissionCodes: editingPackage.permissionCodes,
-    } : {
-      code: "", name: "", description: "", maxUser: 1, permissionCodes: [],
-    });
+    reset(
+      editingPackage
+        ? {
+            code: editingPackage.code,
+            name: editingPackage.name,
+            description: editingPackage.description,
+            maxUser: editingPackage.maxUser,
+            permissionCodes: editingPackage.permissionCodes,
+          }
+        : {
+            code: "",
+            name: "",
+            description: "",
+            maxUser: 1,
+            permissionCodes: [],
+          },
+    );
   }, [editingPackage, reset]);
 
   function closeDialog() {
@@ -55,6 +74,7 @@ export function PackageFormDialog({ dialogRef, editingPackage, onSaveEdit, onClo
   }
 
   function previewSubmit(values: CreatePackageFields) {
+    if (!catalog || hasUnknownCodes) return;
     if (editingPackage) {
       onSaveEdit(editingPackage.code, values);
       toast.info("Đã cập nhật dữ liệu mẫu. Chưa gọi API.");
@@ -71,7 +91,10 @@ export function PackageFormDialog({ dialogRef, editingPackage, onSaveEdit, onClo
       aria-labelledby="package-dialog-title"
       aria-describedby="package-dialog-description"
       className="m-auto w-[calc(100%-2rem)] max-w-[1480px] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border-0 bg-white p-0 text-[#173c32] shadow-2xl backdrop:bg-[#102b21]/50"
-      onClose={() => { reset(); onClose(); }}
+      onClose={() => {
+        reset();
+        onClose();
+      }}
     >
       <div className="flex items-start justify-between gap-4 bg-[#f5f9f6] px-6 py-6">
         <div className="flex items-start gap-3">
@@ -86,7 +109,9 @@ export function PackageFormDialog({ dialogRef, editingPackage, onSaveEdit, onClo
               id="package-dialog-description"
               className="mt-1 text-sm leading-5 text-[#587267]"
             >
-              {editingPackage ? "Chỉnh sửa thông tin và quyền của gói trong dữ liệu mẫu." : "Nhập thông tin gói. Dữ liệu chưa được lưu ở bản xem trước."}
+              {editingPackage
+                ? "Chỉnh sửa thông tin và quyền của gói trong dữ liệu mẫu."
+                : "Nhập thông tin gói. Dữ liệu chưa được lưu ở bản xem trước."}
             </p>
           </div>
         </div>
@@ -228,11 +253,21 @@ export function PackageFormDialog({ dialogRef, editingPackage, onSaveEdit, onClo
             </div>
           </section>
           <PermissionMatrix
+            catalog={catalog}
+            loading={loading}
+            error={error}
+            onRetry={retry}
             selectedCodes={selectedCodes}
             onChange={(codes) =>
               setValue("permissionCodes", codes, { shouldDirty: true })
             }
           />
+          {catalog && hasUnknownCodes && (
+            <p role="alert" className="text-sm text-[#b42318]">
+              Gói có mã quyền không còn trong danh mục. Vui lòng kiểm tra trước
+              khi lưu.
+            </p>
+          )}
         </div>
         <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-[#e9f0eb] pt-6">
           <Button
@@ -245,6 +280,7 @@ export function PackageFormDialog({ dialogRef, editingPackage, onSaveEdit, onClo
           </Button>
           <Button
             type="submit"
+            disabled={!catalog || loading || hasUnknownCodes}
             className="h-11 rounded-xl bg-[#217a58] px-5 text-white hover:bg-[#19694b]"
           >
             {editingPackage ? "Lưu thay đổi" : "Tạo gói"}

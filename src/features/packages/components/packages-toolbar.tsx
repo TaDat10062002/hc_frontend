@@ -1,18 +1,19 @@
-import { Plus, Search, Trash2 } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PackageStatusFilter } from "./package-status-filter";
 import type { PackageStatusFilter as StatusFilterValue } from "../types";
 
 interface PackagesToolbarProps {
+  searchValue: string;
+  onSearchChange: (value: string) => void;
   status: StatusFilterValue;
   onStatusChange: (status: StatusFilterValue) => void;
   selectedCount: number;
-  onDeleteSelected: () => void;
   onCreate: () => void;
 }
 
-export function PackagesToolbar({ status, onStatusChange, selectedCount, onDeleteSelected, onCreate }: PackagesToolbarProps) {
+export function PackagesToolbar({ searchValue, onSearchChange, status, onStatusChange, selectedCount, onCreate }: PackagesToolbarProps) {
   return (
     <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
       <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
@@ -23,17 +24,17 @@ export function PackagesToolbar({ status, onStatusChange, selectedCount, onDelet
             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#587267]"
           />
           <Input
-            aria-label="Tìm kiếm gói"
-            placeholder="Tìm gói..."
+            aria-label="Tìm theo mã gói"
+            placeholder="Tìm theo mã gói..."
+            value={searchValue}
+            onChange={(event) => onSearchChange(event.target.value)}
             className="h-11 rounded-xl border-[#e0e9e2] bg-white pl-10 shadow-none focus-visible:border-[#217a58] focus-visible:ring-[#217a58]/15"
           />
         </div>
         <PackageStatusFilter value={status} onChange={onStatusChange} />
       </div>
       {selectedCount > 0 && (
-        <Button type="button" variant="outline" className="ml-auto h-11 rounded-xl border-[#e5d5d3] text-[#b42318] hover:bg-[#fff3f2]" onClick={onDeleteSelected}>
-          <Trash2 size={16} aria-hidden="true" /> Xóa đã chọn ({selectedCount})
-        </Button>
+        <p className="ml-auto text-sm text-[#587267]">Đã chọn {selectedCount} gói</p>
       )}
       <Button
         type="button"

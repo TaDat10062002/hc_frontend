@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, Pencil } from "lucide-react";
+import type { MouseEvent } from "react";
 import {
   Pagination,
   PaginationContent,
@@ -16,87 +16,84 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type {
-  PackageRow,
-  PackageSort,
-  PackageSortField,
-  PackageStatusFilter,
-} from "../types";
+import type { PackagePagination, PackageSummary } from "../types";
 
 const headingClassName =
   "whitespace-nowrap text-xs font-bold uppercase tracking-[0.08em] text-[#344c40]";
 
 interface PackagesTableProps {
-  rows: PackageRow[];
-  status: PackageStatusFilter;
-  sort: PackageSort;
-  selectedCodes: string[];
-  onToggleSelection: (codes: string[], checked: boolean) => void;
-  onEdit: (item: PackageRow) => void;
-  onSort: (field: PackageSortField) => void;
+  rows: PackageSummary[];
+  pagination: PackagePagination;
+  selectedIds: string[];
+  onToggleSelection: (ids: string[], checked: boolean) => void;
+  onPageChange: (page: number) => void;
 }
 
-function dateKey(value: string) {
-  const [day, month, year] = value.split("/").map(Number);
-  return year * 10000 + month * 100 + day;
+export function formatPackageDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(date);
 }
 
 export function PackagesTable({
   rows,
-  status,
-  sort,
-  selectedCodes,
+  pagination,
+  selectedIds,
   onToggleSelection,
-  onEdit,
-  onSort,
+  onPageChange,
 }: PackagesTableProps) {
-  const visiblePackages = rows
-    .filter((item) => status === null || item.status === status)
-    .sort((a, b) => {
-      if (!sort) return 0;
-      const difference = dateKey(a[sort.field]) - dateKey(b[sort.field]);
-      return sort.direction === "asc" ? difference : -difference;
-    });
-  const visibleCodes = visiblePackages.map((item) => item.code);
-  const selectedVisibleCount = visibleCodes.filter((code) =>
-    selectedCodes.includes(code),
+  const visibleIds = rows.map((item) => item.id);
+  const selectedVisibleCount = visibleIds.filter((id) =>
+    selectedIds.includes(id),
   ).length;
+  const pageStart = Math.min(
+    Math.max(1, pagination.page - 2),
+    Math.max(1, pagination.totalPages - 4),
+  );
+  const pageNumbers = Array.from(
+    { length: Math.min(5, pagination.totalPages) },
+    (_, index) => pageStart + index,
+  );
 
-  function sortIcon(field: PackageSortField) {
-    if (sort?.field !== field)
-      return <ArrowUpDown size={15} aria-hidden="true" />;
-    return sort.direction === "asc" ? (
-      <ArrowUp size={15} aria-hidden="true" />
-    ) : (
-      <ArrowDown size={15} aria-hidden="true" />
-    );
+  function changePage(event: MouseEvent<HTMLAnchorElement>, nextPage: number) {
+    event.preventDefault();
+    if (
+      nextPage < 1 ||
+      nextPage > pagination.totalPages ||
+      nextPage === pagination.page
+    )
+      return;
+    onPageChange(nextPage);
   }
 
   return (
     <div className="mt-6 overflow-hidden rounded-2xl bg-white shadow-[0_12px_32px_rgba(23,60,50,0.055)]">
       <Table className="min-w-[1180px]">
-        <TableCaption>
-          Dữ liệu minh họa · {visiblePackages.length} gói
-        </TableCaption>
+        <TableCaption>Danh sách gói · {pagination.total} gói</TableCaption>
         <TableHeader className="bg-[#f5f9f6]">
           <TableRow className="hover:bg-[#f5f9f6]">
             <TableHead scope="col" className="w-12 px-4">
               <input
                 type="checkbox"
                 aria-label="Chọn tất cả gói đang hiển thị"
-                disabled={visibleCodes.length === 0}
+                disabled={visibleIds.length === 0}
                 checked={
-                  visibleCodes.length > 0 &&
-                  selectedVisibleCount === visibleCodes.length
+                  visibleIds.length > 0 &&
+                  selectedVisibleCount === visibleIds.length
                 }
                 ref={(node) => {
-                  if (node)
+                  if (node) {
                     node.indeterminate =
                       selectedVisibleCount > 0 &&
-                      selectedVisibleCount < visibleCodes.length;
+                      selectedVisibleCount < visibleIds.length;
+                  }
                 }}
                 onChange={(event) =>
-                  onToggleSelection(visibleCodes, event.target.checked)
+                  onToggleSelection(visibleIds, event.target.checked)
                 }
                 className="size-4 cursor-pointer accent-[#217a58]"
               />
@@ -116,87 +113,41 @@ export function PackagesTable({
             <TableHead scope="col" className={headingClassName}>
               Trạng thái
             </TableHead>
-            <TableHead
-              scope="col"
-              aria-sort={
-                sort?.field === "created_at"
-                  ? sort.direction === "asc"
-                    ? "ascending"
-                    : "descending"
-                  : "none"
-              }
-              className={headingClassName}
-            >
-              <span className="inline-flex items-center gap-1">
-                Ngày tạo
-                <button
-                  type="button"
-                  aria-label="Sắp xếp theo ngày tạo"
-                  className="grid size-8 place-items-center rounded-md text-[#587267] hover:bg-[#e7f0e9] focus-visible:outline-2 focus-visible:outline-[#217a58]"
-                  onClick={() => onSort("created_at")}
-                >
-                  {sortIcon("created_at")}
-                </button>
-              </span>
+            <TableHead scope="col" className={headingClassName}>
+              Ngày tạo
             </TableHead>
-            <TableHead
-              scope="col"
-              aria-sort={
-                sort?.field === "updated_at"
-                  ? sort.direction === "asc"
-                    ? "ascending"
-                    : "descending"
-                  : "none"
-              }
-              className={headingClassName}
-            >
-              <span className="inline-flex items-center gap-1">
-                Ngày cập nhật
-                <button
-                  type="button"
-                  aria-label="Sắp xếp theo ngày cập nhật"
-                  className="grid size-8 place-items-center rounded-md text-[#587267] hover:bg-[#e7f0e9] focus-visible:outline-2 focus-visible:outline-[#217a58]"
-                  onClick={() => onSort("updated_at")}
-                >
-                  {sortIcon("updated_at")}
-                </button>
-              </span>
+            <TableHead scope="col" className={headingClassName}>
+              Ngày cập nhật
             </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {visiblePackages.map((item) => (
-            <TableRow key={item.code} className="h-16">
+          {rows.map((item) => (
+            <TableRow key={item.id} className="h-16">
               <TableCell className="w-12 px-4">
                 <input
                   type="checkbox"
                   aria-label={`Chọn gói ${item.name}`}
-                  checked={selectedCodes.includes(item.code)}
+                  checked={selectedIds.includes(item.id)}
                   onChange={(event) =>
-                    onToggleSelection([item.code], event.target.checked)
+                    onToggleSelection([item.id], event.target.checked)
                   }
                   className="size-4 cursor-pointer accent-[#217a58]"
                 />
               </TableCell>
               <TableCell>
-                <button
-                  type="button"
-                  onClick={() => onEdit(item)}
-                  aria-label={`Chỉnh sửa gói ${item.name}`}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#eaf5ee] px-2.5 py-1 font-mono text-xs font-bold tracking-wide text-[#176746] underline underline-offset-2 hover:bg-[#d9eee0] focus-visible:outline-2 focus-visible:outline-[#217a58]"
-                >
+                <span className="inline-flex rounded-lg bg-[#eaf5ee] px-2.5 py-1 font-mono text-xs font-bold tracking-wide text-[#176746]">
                   {item.code}
-                  <Pencil size={12} aria-hidden="true" className="shrink-0" />
-                </button>
+                </span>
               </TableCell>
               <TableCell className="font-medium text-[#173c32]">
                 {item.name}
               </TableCell>
               <TableCell className="text-[#587267]">
-                {item.description}
+                {item.description ?? "—"}
               </TableCell>
-              <TableCell className="text-right tabular-nums">
-                {item.maxUser}
+              <TableCell className="text-center tabular-nums">
+                {item.maxUsers}
               </TableCell>
               <TableCell>
                 <span
@@ -212,14 +163,14 @@ export function PackagesTable({
                 </span>
               </TableCell>
               <TableCell className="whitespace-nowrap text-[#587267] tabular-nums">
-                {item.created_at}
+                {formatPackageDate(item.createdAt)}
               </TableCell>
               <TableCell className="whitespace-nowrap text-[#587267] tabular-nums">
-                {item.updated_at}
+                {formatPackageDate(item.updatedAt)}
               </TableCell>
             </TableRow>
           ))}
-          {visiblePackages.length === 0 && (
+          {rows.length === 0 && (
             <TableRow>
               <TableCell
                 colSpan={8}
@@ -233,28 +184,46 @@ export function PackagesTable({
       </Table>
       <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
         <p className="text-sm text-[#587267]">
-          Hiển thị {visiblePackages.length}/{rows.length} gói
+          Hiển thị {rows.length}/{pagination.total} gói
         </p>
         <Pagination className="ml-auto mr-0 w-auto justify-end">
           <PaginationContent>
             <PaginationItem>
               <PaginationPrevious
-                aria-disabled="true"
-                className="pointer-events-none opacity-40"
+                href="#"
+                aria-disabled={!pagination.hasPrevious}
+                tabIndex={pagination.hasPrevious ? 0 : -1}
+                className={
+                  !pagination.hasPrevious
+                    ? "pointer-events-none opacity-40"
+                    : undefined
+                }
+                onClick={(event) => changePage(event, pagination.page - 1)}
               />
             </PaginationItem>
-            <PaginationItem>
-              <PaginationLink
-                isActive
-                className="border-[#dce9df] text-[#217a58]"
-              >
-                1
-              </PaginationLink>
-            </PaginationItem>
+            {pageNumbers.map((page) => (
+              <PaginationItem key={page}>
+                <PaginationLink
+                  href="#"
+                  isActive={page === pagination.page}
+                  className="border-[#dce9df] text-[#217a58]"
+                  onClick={(event) => changePage(event, page)}
+                >
+                  {page}
+                </PaginationLink>
+              </PaginationItem>
+            ))}
             <PaginationItem>
               <PaginationNext
-                aria-disabled="true"
-                className="pointer-events-none opacity-40"
+                href="#"
+                aria-disabled={!pagination.hasNext}
+                tabIndex={pagination.hasNext ? 0 : -1}
+                className={
+                  !pagination.hasNext
+                    ? "pointer-events-none opacity-40"
+                    : undefined
+                }
+                onClick={(event) => changePage(event, pagination.page + 1)}
               />
             </PaginationItem>
           </PaginationContent>

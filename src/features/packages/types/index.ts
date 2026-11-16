@@ -1,17 +1,75 @@
+export interface ApiResponse<T> {
+  success: true;
+  data: T;
+  message: string;
+}
+
+export type PackageStatus = "ACTIVE" | "INACTIVE";
+
+export interface PackageSummary {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  maxUsers: number;
+  status: PackageStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PackageDetail extends PackageSummary {
+  permissionCodes: string[];
+}
+
+export interface PackagePagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasPrevious: boolean;
+  hasNext: boolean;
+}
+
+export interface PackageListResponse {
+  items: PackageSummary[];
+  pagination: PackagePagination;
+}
+
+export interface ListPackagesQuery {
+  page?: number;
+  limit?: number;
+  status?: PackageStatus;
+  code?: string;
+}
+
+export interface PackagePayload {
+  code: string;
+  name: string;
+  description?: string | null;
+  maxUsers: number;
+  permissionCodes: string[];
+}
+
+export interface CatalogItem {
+  code: string;
+  name: string;
+  description: string;
+  groupCode: string;
+  displayOrder: number;
+}
+
 export interface PackageRow {
   code: string;
   name: string;
   description: string;
   maxUser: number;
-  status: "ACTIVE" | "INACTIVE";
+  status: PackageStatus;
   created_at: string;
   updated_at: string;
   permissionCodes: string[];
 }
 
-export type PackageStatusFilter = "ACTIVE" | "INACTIVE" | null;
-export type PackageSortField = "created_at" | "updated_at";
-export type PackageSort = { field: PackageSortField; direction: "asc" | "desc" } | null;
+export type PackageStatusFilter = PackageStatus | null;
 
 export interface CreatePackageFields {
   code: string;
