@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, Outlet, useNavigate } from "react-router";
+import { Link, NavLink, Outlet, useNavigate } from "react-router";
 import { LifeBuoy, LogOut, Menu, Package, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -119,13 +119,19 @@ export function AdminLayout() {
           <p className="mt-10 mb-3 text-[10px] font-bold tracking-[.16em] text-[#8ba296]">
             QUẢN TRỊ
           </p>
-          <Link
-            to="/admin"
-            className="flex items-center gap-3 rounded-lg bg-[#e8f4ec] px-3 py-3 text-sm font-semibold text-[#217a58]"
+          <NavLink
+            to="/admin/packages"
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#217a58] ${
+                isActive
+                  ? "bg-[#e8f4ec] text-[#217a58]"
+                  : "text-[#71887c] hover:bg-[#f1f7f3]"
+              }`
+            }
           >
             <Package size={18} />
             Quản lý gói
-          </Link>
+          </NavLink>
         </aside>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
@@ -189,7 +195,7 @@ export function AdminLayout() {
             </details>
           )}
         </header>
-        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col p-5 md:p-8">
+        <main className="flex w-full max-w-full flex-1 flex-col p-5 w-full md:p-8">
           <Outlet />
         </main>
       </div>
@@ -296,25 +302,5 @@ export function AdminLayout() {
         </dialog>
       )}
     </div>
-  );
-}
-
-export function PackagesPlaceholder() {
-  return (
-    <>
-      <p className="text-[10px] font-extrabold tracking-[1.8px] text-[#4e806c]">
-        QUẢN TRỊ HỆ THỐNG
-      </p>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight">Quản lý gói</h1>
-      <div className="mt-7 rounded-2xl border border-[#e0ebe3] bg-white p-8">
-        <div className="mb-4 grid size-12 place-items-center rounded-xl bg-[#edf7f0] text-[#29835f]">
-          <Package size={22} />
-        </div>
-        <h2 className="text-lg font-semibold">Quản lý gói</h2>
-        <p className="mt-2 text-sm text-[#71887c]">
-          Nội dung quản lý gói sẽ được cập nhật sau.
-        </p>
-      </div>
-    </>
   );
 }
