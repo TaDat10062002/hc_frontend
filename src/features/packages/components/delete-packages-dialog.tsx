@@ -47,7 +47,7 @@ export function DeletePackagesDialog({
       <div className="px-6 pt-4">
         <h2 id="delete-packages-title" className="text-xl font-bold">Xóa gói đã chọn?</h2>
         <p id="delete-packages-description" className="mt-2 text-sm leading-6 text-[#587267]">
-          Bạn sắp xóa vĩnh viễn {selectedPackages.length} gói ngừng hoạt động. Gói đang được tenant sử dụng sẽ không thể xóa.
+          Bạn sắp xóa vĩnh viễn {selectedPackages.length} gói ngừng hoạt động. Gói đang được sử dụng sẽ không thể xóa.
         </p>
         <div className="mt-4 max-h-32 overflow-y-auto rounded-xl bg-[#f7f9f7] px-4 py-3 text-sm text-[#344c40]">
           {selectedPackages.map((item) => (

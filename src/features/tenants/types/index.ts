@@ -4,9 +4,10 @@ export type TenantStatusFilter = TenantStatus | null;
 export interface Tenant {
   id: string;
   name: string;
+  email: string;
   slug: string;
-  packageId: string | null;
   status: TenantStatus;
+  packageId: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -34,8 +35,15 @@ export interface ListTenantsQuery {
 
 export interface TenantPayload {
   name: string;
+  email: string;
   slug: string;
   packageId: string | null;
+}
+
+export interface TenantFormFields {
+  name: string;
+  email: string;
+  slug: string;
 }
 
 export interface ApiResponse<T> {

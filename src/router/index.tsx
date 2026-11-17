@@ -3,6 +3,7 @@ import { AdminLayout } from "@/features/admin/components/admin-layout";
 import { ProtectedRoute } from "@/features/admin/components/protected-route";
 import { AdminPage } from "@/pages/admin/index";
 import { PackagesPage } from "@/pages/admin/packages";
+import { TenantsPage } from "@/pages/admin/tenants";
 import { ForgotPasswordPage } from "@/pages/public/forgot-password";
 import { LoginPage } from "@/pages/public/login";
 import { NotFoundPage } from "@/pages/public/not-found-page";
@@ -25,6 +26,7 @@ export function AppRouter() {
           <Route element={<AdminLayout />}>
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/packages" element={<PackagesPage />} />
+            <Route path="/tenants" element={<TenantsPage />} />
           </Route>
         </Route>
 

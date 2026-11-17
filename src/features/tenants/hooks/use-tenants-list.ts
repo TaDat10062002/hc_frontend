@@ -1,34 +1,116 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getErrorMessage } from "@/shared/errors";
 import { tenantsService } from "../services/tenants.service";
-import type { TenantListResponse, TenantStatusFilter } from "../types";
+import type {
+  TenantListResponse,
+  TenantStatus,
+  TenantStatusFilter,
+} from "../types";
 
-export function useTenantsList(page: number, status: TenantStatusFilter, search: string) {
-  const [revision, setRevision] = useState(0);
-  const [state, setState] = useState<{ data: TenantListResponse | null; loading: boolean; error: string | null }>({
-    data: null,
-    loading: true,
-    error: null,
-  });
+const MIN_LOADING_DURATION_MS = 600;
+
+interface TenantsListOptions {
+  page: number;
+  limit: number;
+  status: TenantStatusFilter;
+  search: string;
+}
+
+export function useTenantsList({
+  page,
+  limit,
+  status,
+  search,
+}: TenantsListOptions) {
+  const [retryCount, setRetryCount] = useState(0);
+  const hasFinishedFirstLoad = useRef(false);
+  const queryKey = JSON.stringify([page, limit, status, search, retryCount]);
+  const [result, setResult] = useState<{
+    key: string;
+    data: TenantListResponse | null;
+    error: string | null;
+  }>({ key: "", data: null, error: null });
 
   useEffect(() => {
     const controller = new AbortController();
-    let active = true;
-    tenantsService.list({ page, limit: 10, ...(status ? { status } : {}), ...(search ? { search } : {}) }, controller.signal)
-      .then((data) => {
-        if (active) setState({ data, loading: false, error: null });
-      })
-      .catch((error: unknown) => {
-        if (active) setState({ data: null, loading: false, error: getErrorMessage(error) });
-      });
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [page, status, search, revision]);
+    let cancelled = false;
+    let loadingTimer: number | undefined;
+    const startedAt = performance.now();
+    const isFirstLoad = !hasFinishedFirstLoad.current;
 
+    async function load() {
+      try {
+        const data = await tenantsService.list(
+          {
+            page,
+            limit,
+            ...(status ? { status } : {}),
+            ...(search ? { search } : {}),
+          },
+          controller.signal,
+        );
+        if (!cancelled) {
+          const finishLoading = () => {
+            hasFinishedFirstLoad.current = true;
+            setResult({ key: queryKey, data, error: null });
+          };
+          const remaining = isFirstLoad
+            ? Math.max(
+                0,
+                MIN_LOADING_DURATION_MS - (performance.now() - startedAt),
+              )
+            : 0;
+          if (remaining > 0) {
+            loadingTimer = window.setTimeout(finishLoading, remaining);
+          } else {
+            finishLoading();
+          }
+        }
+      } catch (cause: unknown) {
+        if (cancelled) return;
+        hasFinishedFirstLoad.current = true;
+        setResult((current) => ({
+          key: queryKey,
+          data: current.data,
+          error: getErrorMessage(cause),
+        }));
+      }
+    }
+
+    void load();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(loadingTimer);
+      // Keep the previous response available while the next query loads.
+    };
+  }, [page, limit, status, search, queryKey]);
+
+  function retry() {
+    setRetryCount((current) => current + 1);
+  }
+
+  function updateDisplayedStatus(id: string, status: TenantStatus) {
+    setResult((current) => ({
+      ...current,
+      data: current.data
+        ? {
+            ...current.data,
+            items: current.data.items.map((item) =>
+              item.id === id ? { ...item, status } : item,
+            ),
+          }
+        : null,
+    }));
+  }
+
+  const isCurrent = result.key === queryKey;
+  const error = isCurrent ? result.error : null;
   return {
-    ...state,
-    refresh: () => setRevision((current) => current + 1),
+    data: isCurrent && !error ? result.data : null,
+    displayData: result.data,
+    loading: !hasFinishedFirstLoad.current && !error,
+    error,
+    retry,
+    updateDisplayedStatus,
   };
 }

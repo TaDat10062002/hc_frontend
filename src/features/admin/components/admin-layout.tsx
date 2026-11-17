@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
-import { LifeBuoy, LogOut, Menu, Package, UserRound, X } from "lucide-react";
+import { LifeBuoy, LogOut, Menu, Package, UsersRound, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -133,6 +133,17 @@ export function AdminLayout() {
             <Package size={18} />
             Quản lý gói
           </NavLink>
+          <NavLink
+            to="/tenants"
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#217a58] ${
+                isActive ? "bg-[#e8f4ec] text-[#217a58]" : "text-[#71887c] hover:bg-[#f1f7f3]"
+              }`
+            }
+          >
+            <UsersRound size={18} />
+            Quản lý tenant
+          </NavLink>
         </aside>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
@@ -154,6 +165,11 @@ export function AdminLayout() {
                 className="truncate text-lg font-bold tracking-tight text-[#173c32]"
               >
                 Quản lý gói
+              </h1>
+            )}
+            {location.pathname === "/tenants" && (
+              <h1 id="tenants-title" className="truncate text-lg font-bold tracking-tight text-[#173c32]">
+                Quản lý tenant
               </h1>
             )}
           </div>

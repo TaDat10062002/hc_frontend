@@ -8,7 +8,7 @@ const groupNames: Record<string, string> = {
   review: "Duyệt bài",
   media: "Thư viện media",
   settings: "Cài đặt",
-  child_tenant: "Tenant con",
+  child_tenant: "Đơn vị con",
 };
 
 export function groupPermissionCatalog(

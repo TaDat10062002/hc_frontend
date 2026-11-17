@@ -6,11 +6,10 @@ export function getPackageErrorMessage(cause: unknown): string {
   if (cause.status === 409) {
     if (/code already exists/i.test(cause.message)) return "Mã gói đã tồn tại.";
     if (/only inactive packages/i.test(cause.message))
-      return "Chỉ gói ngừng hoạt động và chưa có tenant sử dụng mới được sửa hoặc xóa.";
-    if (/tenant/i.test(cause.message)) return "Gói đang được tenant sử dụng.";
+      return "Chỉ gói ngừng hoạt động và chưa được sử dụng mới được sửa hoặc xóa.";
     if (/inactive/i.test(cause.message))
-      return "Chỉ gói ngừng hoạt động và chưa có tenant sử dụng mới được sửa hoặc xóa.";
-    return "Gói đã thay đổi. Vui lòng tải lại và thử lại.";
+      return "Chỉ gói ngừng hoạt động và chưa được sử dụng mới được sửa hoặc xóa.";
+    return "Không thể thực hiện thao tác với gói này. Vui lòng tải lại và thử lại.";
   }
   return getErrorMessage(cause);
 }
