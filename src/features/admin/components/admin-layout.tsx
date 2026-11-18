@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
-import { LifeBuoy, LogOut, Menu, Package, UsersRound, UserRound, X } from "lucide-react";
+import { ClipboardList, LifeBuoy, LogOut, Menu, Package, UsersRound, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -144,6 +144,17 @@ export function AdminLayout() {
             <UsersRound size={18} />
             Quản lý tenant
           </NavLink>
+          <NavLink
+            to="/tenant-registrations"
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#217a58] ${
+                isActive ? "bg-[#e8f4ec] text-[#217a58]" : "text-[#71887c] hover:bg-[#f1f7f3]"
+              }`
+            }
+          >
+            <ClipboardList size={18} aria-hidden="true" />
+            Đăng ký gói
+          </NavLink>
         </aside>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
@@ -170,6 +181,11 @@ export function AdminLayout() {
             {location.pathname === "/tenants" && (
               <h1 id="tenants-title" className="truncate text-lg font-bold tracking-tight text-[#173c32]">
                 Quản lý tenant
+              </h1>
+            )}
+            {location.pathname === "/tenant-registrations" && (
+              <h1 id="tenant-registrations-title" className="truncate text-lg font-bold tracking-tight text-[#173c32]">
+                Đăng ký gói
               </h1>
             )}
           </div>

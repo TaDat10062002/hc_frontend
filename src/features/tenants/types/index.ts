@@ -7,7 +7,6 @@ export interface Tenant {
   email: string;
   slug: string;
   status: TenantStatus;
-  packageId: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -37,7 +36,6 @@ export interface TenantPayload {
   name: string;
   email: string;
   slug: string;
-  packageId: string | null;
 }
 
 export interface TenantFormFields {

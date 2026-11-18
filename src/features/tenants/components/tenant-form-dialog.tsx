@@ -31,7 +31,7 @@ export function TenantFormDialog({ dialogRef, editingTenant, onClose, onCreate, 
     if (readOnly || savingRef.current) return;
     savingRef.current = true;
     const payload: TenantPayload = {
-      name: values.name.trim(), email: values.email.trim().toLowerCase(), slug: values.slug.trim().toLowerCase(), packageId: tenant?.packageId ?? null,
+      name: values.name.trim(), email: values.email.trim().toLowerCase(), slug: values.slug.trim().toLowerCase(),
     };
     try {
       if (tenant) await onUpdate(tenant.id, payload);
