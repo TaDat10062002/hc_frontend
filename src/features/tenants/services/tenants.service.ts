@@ -43,6 +43,13 @@ export const tenantsService = {
     const { data } = await api.delete<ApiResponse<Tenant>>(tenantPath(id));
     return data.data;
   },
+  async deleteMany(selectedIds: string[]) {
+    const { data } = await api.delete<ApiResponse<{ count: number }>>(
+      "/tenants/bulk",
+      { data: { selectedIds } },
+    );
+    return data.data;
+  },
   async restore(id: string) {
     const { data } = await api.post<ApiResponse<Tenant>>(
       `${tenantPath(id)}/restore`,

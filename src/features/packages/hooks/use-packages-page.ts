@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { getErrorMessage, isApiError } from "@/shared/errors";
-import { deletePackagesSequentially } from "../delete-packages";
 import { getPackageErrorMessage } from "../package-error";
 import { packagesService } from "../services/packages.service";
 import type {
@@ -135,7 +134,7 @@ export function usePackagesPage() {
     deleteDialogRef.current?.showModal();
   }
 
-  // Xóa tuần tự các gói đã chọn và giữ lại gói xóa thất bại.
+  // Xóa các gói đã chọn bằng một yêu cầu và tải lại danh sách sau đó.
   async function deleteSelected() {
     if (deleteRequestRef.current || selectedPackages.length === 0) return;
     const targets = [...selectedPackages];
@@ -143,18 +142,22 @@ export function usePackagesPage() {
     setIsDeleting(true);
     setDeleteError(null);
     try {
-      const { succeeded, failed } = await deletePackagesSequentially(targets);
-      const failedIds = new Set(failed.map((item) => item.id));
-      setSelectedIds([...failedIds]);
+      const { count } = await packagesService.deleteMany(
+        targets.map((item) => item.id),
+      );
       retry();
-      if (failed.length === 0) {
+      if (count === targets.length) {
+        setSelectedIds([]);
         deleteDialogRef.current?.close();
-        toast.success(`Đã xóa ${succeeded} gói.`);
+        toast.success(`Đã xóa ${count} gói.`);
       } else {
-        const message = `Đã xóa ${succeeded}/${targets.length} gói. ${failed.length} gói chưa xóa: ${failed.map((item) => `${item.code} (${item.reason})`).join("; ")}`;
+        const message = `Đã xóa ${count}/${targets.length} gói. ${targets.length - count} gói chưa xóa; danh sách sẽ được cập nhật để bạn kiểm tra.`;
         setDeleteError(message);
-        toast.error(`Đã xóa ${succeeded} gói, ${failed.length} gói thất bại.`);
+        toast.error(message);
       }
+    } catch (cause: unknown) {
+      setDeleteError(getPackageErrorMessage(cause));
+      toast.error(getPackageErrorMessage(cause));
     } finally {
       deleteRequestRef.current = false;
       setIsDeleting(false);

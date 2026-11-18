@@ -57,4 +57,12 @@ export const packagesService = {
     );
     return data.data;
   },
+
+  async deleteMany(selectedIds: string[]) {
+    const { data } = await api.delete<ApiResponse<{ count: number }>>(
+      "/packages/bulk",
+      { data: { selectedIds } },
+    );
+    return data.data;
+  },
 };

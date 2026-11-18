@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { getErrorMessage, isApiError } from "@/shared/errors";
-import { deleteTenantsSequentially } from "../delete-tenants";
 import { tenantsService } from "../services/tenants.service";
 import type {
   Tenant,
@@ -164,18 +163,23 @@ export function useTenantsPage() {
     setIsDeleting(true);
     setDeleteError(null);
     try {
-      const { succeeded, failed } = await deleteTenantsSequentially(targets);
-      setSelectedIds(failed.map((item) => item.id));
+      const { count } = await tenantsService.deleteMany(
+        targets.map((item) => item.id),
+      );
       retry();
-      if (failed.length === 0) {
+      if (count === targets.length) {
+        setSelectedIds([]);
         deleteDialogRef.current?.close();
-        toast.success(`Đã xóa mềm ${succeeded} tenant.`);
+        toast.success(`Đã xóa mềm ${count} tenant.`);
       } else {
-        setDeleteError(
-          `Đã xóa mềm ${succeeded}/${targets.length} tenant. Chưa xóa: ${failed.map((item) => `${item.slug} (${item.reason})`).join("; ")}`,
-        );
-        toast.error(`${failed.length} tenant chưa được xóa mềm.`);
+        const message = `Đã xóa mềm ${count}/${targets.length} tenant. ${targets.length - count} tenant chưa xóa; danh sách sẽ được cập nhật để bạn kiểm tra.`;
+        setDeleteError(message);
+        toast.error(message);
       }
+    } catch (cause: unknown) {
+      const message = getErrorMessage(cause);
+      setDeleteError(message);
+      toast.error(message);
     } finally {
       deleteRequestRef.current = false;
       setIsDeleting(false);
