@@ -153,7 +153,7 @@ export function AdminLayout() {
             }
           >
             <ClipboardList size={18} aria-hidden="true" />
-            Đăng ký gói
+            Quản lý gói
           </NavLink>
         </aside>
       )}
@@ -185,7 +185,7 @@ export function AdminLayout() {
             )}
             {location.pathname === "/tenant-registrations" && (
               <h1 id="tenant-registrations-title" className="truncate text-lg font-bold tracking-tight text-[#173c32]">
-                Đăng ký gói
+                Quản lý gói
               </h1>
             )}
           </div>

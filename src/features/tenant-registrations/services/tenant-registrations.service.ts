@@ -15,11 +15,16 @@ const registrationPath = (id: string) =>
 
 export const tenantRegistrationsService = {
   async upgrade(id: string, payload: UpgradeRegistrationPayload) {
-    const { data } = await api.post<ApiResponse<TenantRegistration>>(`${registrationPath(id)}/upgrade`, payload);
+    const { data } = await api.post<ApiResponse<TenantRegistration>>(
+      `${registrationPath(id)}/upgrade`,
+      payload,
+    );
     return data.data;
   },
   async downgrade(id: string) {
-    const { data } = await api.post<ApiResponse<TenantRegistration>>(`${registrationPath(id)}/downgrade`);
+    const { data } = await api.post<ApiResponse<TenantRegistration>>(
+      `${registrationPath(id)}/downgrade`,
+    );
     return data.data;
   },
   async list(query: ListRegistrationsQuery, signal?: AbortSignal) {
