@@ -38,3 +38,7 @@ Quy ước xử lý lỗi API và cách thêm mã lỗi mới: [Hướng dẫn x
 Backend có prefix `/api/v1`, dùng session cookie HTTP-only `helpcenter.sid`; `/auth/me` trả danh tính, role, tenantId và permissions. Frontend chưa cấu hình HTTP client, API URL, proxy hay credentials. Khi triển khai xác thực, cần cấu hình các phần đó theo môi trường, kiểm tra cookie, CORS và HTTPS cùng backend; không đọc cookie bằng JavaScript hoặc lưu session ID trong localStorage. Backend chịu trách nhiệm kiểm tra session, quyền và phạm vi tenant.
 
 Change `add-platform-admin-frontend` trong OpenSpec của backend đã dự kiến khởi tạo cùng stack và xác thực SUPERADMIN. Phần khởi tạo stack đã được change `organize-frontend-foundation` ở frontend thực hiện; khi tiếp tục cần rà soát phạm vi và planning home hợp lệ, tránh làm trùng. Các bước còn lại bao gồm kết nối API session, đăng nhập, `/me`, đăng xuất, xử lý lỗi, guard và giao diện platform theo spec của change đó. Workspace tenant và chính sách quyền tenant cần change riêng.
+
+## Tài liệu đăng ký gói
+
+Xem [luồng kích hoạt ban đầu, nâng Free → Pro và hạ Pro → Free](docs/tenant-registration-lifecycle.md).

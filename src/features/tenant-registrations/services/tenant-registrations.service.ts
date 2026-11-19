@@ -7,22 +7,15 @@ import type {
   ListRegistrationsQuery,
   RegistrationListResponse,
   TenantRegistration,
+  UpgradeRegistrationPayload,
 } from "../types";
 
 const registrationPath = (id: string) =>
   `/tenant-registrations/${encodeURIComponent(id)}`;
 
 export const tenantRegistrationsService = {
-  async reactivate(id: string) {
-    const { data } = await api.post<ApiResponse<TenantRegistration>>(`${registrationPath(id)}/reactivate`);
-    return data.data;
-  },
-  async cancel(id: string) {
-    const { data } = await api.post<ApiResponse<TenantRegistration>>(`${registrationPath(id)}/cancel`);
-    return data.data;
-  },
-  async upgrade(id: string) {
-    const { data } = await api.post<ApiResponse<TenantRegistration>>(`${registrationPath(id)}/upgrade`);
+  async upgrade(id: string, payload: UpgradeRegistrationPayload) {
+    const { data } = await api.post<ApiResponse<TenantRegistration>>(`${registrationPath(id)}/upgrade`, payload);
     return data.data;
   },
   async downgrade(id: string) {

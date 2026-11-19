@@ -6,6 +6,7 @@ import {
   type RefObject,
 } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { toast, Toaster } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getErrorMessage, isApiError } from "@/shared/errors";
@@ -164,10 +165,15 @@ export function RegistrationFormDialog({
             setError(field, { type: "server", message: messages[0] });
         }
         if (cause.status === 409) {
+          if (!registration) {
+            toast.error("Tenant này đã đăng ký gói trước đó!", {
+              id: "tenant-registration-already-exists",
+              toasterId: "registration-form-errors",
+            });
+            return;
+          }
           setSubmitError(
-            registration
-              ? "Đăng ký đã đổi trạng thái và không thể sửa. Vui lòng tải lại."
-              : "Tenant đã có đăng ký. Vui lòng kiểm tra lại.",
+            "Đăng ký đã đổi trạng thái và không thể sửa. Vui lòng tải lại.",
           );
           return;
         }
@@ -192,6 +198,7 @@ export function RegistrationFormDialog({
         onClose();
       }}
     >
+      <Toaster id="registration-form-errors" richColors position="top-right" />
       <div className="border-b border-[#e9f0eb] bg-[#f5f9f6] px-5 py-4 sm:px-6">
         <h2 id="registration-dialog-title" className="text-lg font-bold">
           {readOnly
@@ -218,7 +225,9 @@ export function RegistrationFormDialog({
             <span
               className={`font-semibold ${registration.status === "ACTIVE" ? "text-[#176746]" : "text-[#52635a]"}`}
             >
-              {registration.status === "PENDING" ? "Đang chờ" : registration.status === "ACTIVE" ? "Đang hoạt động" : "Đã hủy"}
+              {registration.status === "PENDING"
+                ? "Đang chờ"
+                : "Đang hoạt động"}
             </span>
             <span>
               Tạo: {new Date(registration.createdAt).toLocaleString("vi-VN")}
@@ -239,7 +248,6 @@ export function RegistrationFormDialog({
                 {new Date(registration.endedAt).toLocaleString("vi-VN")}
               </span>
             )}
-            {registration.cancelledAt && <span>Đã hủy: {new Date(registration.cancelledAt).toLocaleString("vi-VN")}</span>}
           </div>
         )}
         <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-5">

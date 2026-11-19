@@ -6,6 +6,7 @@ import type {
   CreateRegistrationPayload,
   RegistrationStatus,
   TenantRegistration,
+  UpgradeRegistrationPayload,
 } from "../types";
 import { useRegistrationsList } from "./use-registrations-list";
 
@@ -14,12 +15,6 @@ export function useRegistrationsPage() {
   const deleteDialogRef = useRef<HTMLDialogElement>(null);
   const deleteRequestRef = useRef(false);
   const packageRequestRef = useRef(false);
-  const cancelRequestRef = useRef(false);
-  const reactivateRequestRef = useRef(new Set<string>());
-  const [reactivatingIds, setReactivatingIds] = useState<string[]>([]);
-  const [cancelTarget, setCancelTarget] = useState<TenantRegistration | null>(null);
-  const [cancelling, setCancelling] = useState(false);
-  const [cancelError, setCancelError] = useState<string | null>(null);
   const [packageTarget, setPackageTarget] = useState<TenantRegistration | null>(null);
   const [changingPackageId, setChangingPackageId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
@@ -88,14 +83,15 @@ export function useRegistrationsPage() {
     }
   }
 
-  async function changePackage(item: TenantRegistration) {
+  async function changePackage(item: TenantRegistration, payload?: UpgradeRegistrationPayload) {
     if (packageRequestRef.current || item.status !== "ACTIVE") return;
     if (item.package.code !== "HC_PRO" && item.package.code !== "HC_FREE") return;
+    if (item.package.code === "HC_FREE" && !payload) return;
     packageRequestRef.current = true;
     setChangingPackageId(item.id);
     try {
       if (item.package.code === "HC_PRO") await tenantRegistrationsService.downgrade(item.id);
-      else await tenantRegistrationsService.upgrade(item.id);
+      else await tenantRegistrationsService.upgrade(item.id, payload!);
       toast.success("Đã chuyển gói đăng ký.");
       setPackageTarget(null);
       retry();
@@ -104,41 +100,6 @@ export function useRegistrationsPage() {
     } finally {
       packageRequestRef.current = false;
       setChangingPackageId(null);
-    }
-  }
-
-  async function cancelRegistration() {
-    if (!cancelTarget || cancelRequestRef.current) return;
-    cancelRequestRef.current = true;
-    setCancelling(true);
-    setCancelError(null);
-    try {
-      await tenantRegistrationsService.cancel(cancelTarget.id);
-      setCancelTarget(null);
-      setSelectedIds([]);
-      retry();
-      toast.success("Đã hủy đăng ký gói.");
-    } catch (cause: unknown) {
-      setCancelError(getErrorMessage(cause));
-    } finally {
-      cancelRequestRef.current = false;
-      setCancelling(false);
-    }
-  }
-
-  async function reactivateRegistration(item: TenantRegistration) {
-    if (item.status !== "CANCELLED" || reactivateRequestRef.current.has(item.id)) return;
-    reactivateRequestRef.current.add(item.id);
-    setReactivatingIds((ids) => [...ids, item.id]);
-    try {
-      await tenantRegistrationsService.reactivate(item.id);
-      retry();
-      toast.success("Đã khôi phục trạng thái đăng ký.");
-    } catch (cause: unknown) {
-      toast.error(getErrorMessage(cause));
-    } finally {
-      reactivateRequestRef.current.delete(item.id);
-      setReactivatingIds((ids) => ids.filter((id) => id !== item.id));
     }
   }
 
@@ -202,15 +163,10 @@ export function useRegistrationsPage() {
   }
 
   return {
-    cancelTarget,
-    cancelling,
-    cancelError,
-    closeCancel: () => { if (!cancelRequestRef.current) { setCancelTarget(null); setCancelError(null); } },
-    confirmCancel: () => void cancelRegistration(),
     packageTarget,
     changingPackageId,
     closePackageChange: () => setPackageTarget(null),
-    confirmPackageChange: () => { if (packageTarget) void changePackage(packageTarget); },
+    confirmPackageChange: (payload?: UpgradeRegistrationPayload) => { if (packageTarget) void changePackage(packageTarget, payload); },
     error,
     retry,
     toolbarProps: {
@@ -239,9 +195,6 @@ export function useRegistrationsPage() {
       },
     },
     tableProps: {
-      reactivatingIds,
-      onReactivate: (item: TenantRegistration) => void reactivateRegistration(item),
-      onCancelRegistration: (item: TenantRegistration) => { setCancelError(null); setCancelTarget(item); },
       changingPackageId,
       onChangePackage: (item: TenantRegistration) => setPackageTarget(item),
       rows: error ? [] : (displayData?.items ?? []),

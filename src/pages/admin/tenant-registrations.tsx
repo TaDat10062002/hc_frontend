@@ -1,5 +1,4 @@
 import { DeleteRegistrationDialog } from "@/features/tenant-registrations/components/delete-registration-dialog";
-import { CancelRegistrationDialog } from "@/features/tenant-registrations/components/cancel-registration-dialog";
 import { ChangePackageDialog } from "@/features/tenant-registrations/components/change-package-dialog";
 import { ActivateRegistrationDialog } from "@/features/tenant-registrations/components/activate-registration-dialog";
 import { RegistrationFormDialog } from "@/features/tenant-registrations/components/registration-form-dialog";
@@ -11,11 +10,6 @@ import { useRegistrationsPage } from "@/features/tenant-registrations/hooks/use-
 export function TenantRegistrationsPage() {
   const {
     error,
-    cancelTarget,
-    cancelling,
-    cancelError,
-    closeCancel,
-    confirmCancel,
     packageTarget,
     changingPackageId,
     closePackageChange,
@@ -37,7 +31,6 @@ export function TenantRegistrationsPage() {
       <RegistrationsToolbar {...toolbarProps} />
       <RegistrationsListError error={error} onRetry={retry} />
       <RegistrationsTable {...tableProps} />
-      {cancelTarget && <CancelRegistrationDialog registration={cancelTarget} submitting={cancelling} error={cancelError} onConfirm={confirmCancel} onClose={closeCancel} />}
       {packageTarget && <ChangePackageDialog registration={packageTarget} submitting={changingPackageId !== null} onConfirm={confirmPackageChange} onClose={closePackageChange} />}
       {formProps.isOpen && <RegistrationFormDialog {...formProps} />}
       <DeleteRegistrationDialog {...deleteProps} />

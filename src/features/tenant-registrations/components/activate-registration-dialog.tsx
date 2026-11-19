@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getErrorMessage } from "@/shared/errors";
 import { tenantRegistrationsService } from "../services/tenant-registrations.service";
-import type { ActivatedRegistration, TenantRegistration } from "../types";
+import type { ActivatedRegistration, ActivateRegistrationPayload, TenantRegistration } from "../types";
 
 interface Props {
   registration: TenantRegistration;
@@ -11,9 +11,10 @@ interface Props {
   onClose: () => void;
 }
 
-const formatDate = (value: string) => new Date(value).toLocaleString("vi-VN");
+const formatDate = (value: string | null) => value ? new Date(value).toLocaleString("vi-VN") : "Không áp dụng";
 
 export function ActivateRegistrationDialog({ registration, onActivated, onClose }: Props) {
+  const requiresDates = registration.package.code === "HC_PRO";
   const dialogRef = useRef<HTMLDialogElement>(null);
   const requestRef = useRef(false);
   const [startedAt, setStartedAt] = useState("");
@@ -29,19 +30,21 @@ export function ActivateRegistrationDialog({ registration, onActivated, onClose 
   async function activate(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (requestRef.current) return;
-    const start = new Date(`${startedAt}T00:00:00`);
-    const end = new Date(`${endedAt}T00:00:00`);
-    if (!startedAt || !endedAt || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > end) {
-      setError("Vui lòng chọn hai ngày hợp lệ. Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");
-      return;
+    let payload: ActivateRegistrationPayload = {};
+    if (requiresDates) {
+      const start = new Date(`${startedAt}T00:00:00`);
+      const end = new Date(`${endedAt}T00:00:00`);
+      if (!startedAt || !endedAt || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > end) {
+        setError("Vui lòng chọn hai ngày hợp lệ. Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");
+        return;
+      }
+      payload = { startedAt: start.toISOString(), endedAt: end.toISOString() };
     }
     requestRef.current = true;
     setSubmitting(true);
     setError("");
     try {
-      const activated = await tenantRegistrationsService.activate(registration.id, {
-        startedAt: start.toISOString(), endedAt: end.toISOString(),
-      });
+      const activated = await tenantRegistrationsService.activate(registration.id, payload);
       setResult(activated);
       onActivated();
     } catch (cause: unknown) {
@@ -85,8 +88,8 @@ export function ActivateRegistrationDialog({ registration, onActivated, onClose 
               <div><dt className="text-[#587267]">Số người dùng tối đa</dt><dd>{result.registration.package.maxUsers}</dd></div>
               <div className="sm:col-span-2"><dt className="text-[#587267]">Mô tả gói</dt><dd>{result.registration.package.description || "Không có mô tả"}</dd></div>
               <div><dt className="text-[#587267]">Trạng thái</dt><dd>{result.registration.status}</dd></div>
-              <div><dt className="text-[#587267]">Bắt đầu</dt><dd>{formatDate(result.registration.startedAt!)}</dd></div>
-              <div><dt className="text-[#587267]">Kết thúc</dt><dd>{formatDate(result.registration.endedAt!)}</dd></div>
+              <div><dt className="text-[#587267]">Bắt đầu</dt><dd>{formatDate(result.registration.startedAt)}</dd></div>
+              <div><dt className="text-[#587267]">Kết thúc</dt><dd>{formatDate(result.registration.endedAt)}</dd></div>
               <div><dt className="text-[#587267]">Tạo lúc</dt><dd>{formatDate(result.registration.createdAt)}</dd></div>
               <div><dt className="text-[#587267]">Cập nhật</dt><dd>{formatDate(result.registration.updatedAt)}</dd></div>
             </dl>
@@ -119,7 +122,19 @@ export function ActivateRegistrationDialog({ registration, onActivated, onClose 
         </div>
       ) : (
         <form noValidate onSubmit={activate} className="space-y-4 px-5 py-5 sm:px-6">
-          <>
+          {registration.package.code === "HC_FREE" && (
+            <section aria-labelledby="free-activation-summary-title" className="rounded-xl border border-[#dfe9e2] bg-[#f5f9f6] p-4 sm:p-5">
+              <h3 id="free-activation-summary-title" className="font-semibold">Xác nhận kích hoạt gói Free</h3>
+              <p className="mt-2 text-sm leading-6 text-[#587267]">Gói Free không yêu cầu chọn ngày bắt đầu hoặc kết thúc. Bạn có thể kích hoạt ngay cho tenant này.</p>
+              <dl className="mt-4 grid gap-3 border-t border-[#dfe9e2] pt-4 text-sm sm:grid-cols-2">
+                <div><dt className="text-[#587267]">Gói đăng ký</dt><dd className="mt-1 break-words font-semibold">{registration.package.name}</dd></div>
+                <div><dt className="text-[#587267]">Số người dùng tối đa</dt><dd className="mt-1 font-semibold">{registration.package.maxUsers}</dd></div>
+                {registration.package.description && <div className="sm:col-span-2"><dt className="text-[#587267]">Mô tả</dt><dd className="mt-1 break-words leading-6">{registration.package.description}</dd></div>}
+              </dl>
+              <p className="mt-4 text-sm leading-6 text-[#587267]">Sau khi kích hoạt, hệ thống sẽ tạo tài khoản ADMIN và cấp các quyền theo gói. Thông tin tài khoản sẽ hiển thị ở bước tiếp theo.</p>
+            </section>
+          )}
+          {requiresDates && <>
             <div>
               <label htmlFor="registration-started-at" className="mb-1 block text-sm font-semibold">Ngày bắt đầu</label>
               <Input id="registration-started-at" type="date" required value={startedAt} disabled={submitting} onChange={(event) => { setStartedAt(event.target.value); setError(""); }} aria-invalid={Boolean(error)} />
@@ -129,7 +144,7 @@ export function ActivateRegistrationDialog({ registration, onActivated, onClose 
               <Input id="registration-ended-at" type="date" required value={endedAt} disabled={submitting} onChange={(event) => { setEndedAt(event.target.value); setError(""); }} aria-invalid={Boolean(error)} />
             </div>
             <p className="text-xs text-[#587267]">Chỉ chọn ngày. Giờ và phút mặc định là 00:00 theo múi giờ trên thiết bị.</p>
-          </>
+          </>}
           {error && <p role="alert" className="rounded-xl border border-[#f1cfca] bg-[#fff4f2] p-3 text-sm text-[#9c2419]">{error}</p>}
           <div className="flex justify-end gap-2 border-t border-[#e9f0eb] pt-4">
             <Button type="button" variant="outline" disabled={submitting} onClick={() => dialogRef.current?.close()}>Hủy</Button>

@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react";
-import { CirclePlay, Eye, LoaderCircle } from "lucide-react";
+import { Eye, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Pagination, PaginationContent, PaginationItem, PaginationLink,
@@ -11,9 +11,6 @@ import {
 import type { RegistrationPagination, TenantRegistration } from "../types";
 
 interface Props {
-  reactivatingIds: string[];
-  onReactivate: (registration: TenantRegistration) => void;
-  onCancelRegistration: (registration: TenantRegistration) => void;
   changingPackageId: string | null;
   onChangePackage: (registration: TenantRegistration) => void;
   rows: TenantRegistration[];
@@ -34,7 +31,7 @@ function formatDate(value: string) {
   return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("vi-VN");
 }
 
-export function RegistrationsTable({ rows, pagination, loading, refreshing, hasError, selectedIds, loadingDetailId, onToggleSelection, onPageChange, onView, onActivate, changingPackageId, onChangePackage, onCancelRegistration, reactivatingIds, onReactivate }: Props) {
+export function RegistrationsTable({ rows, pagination, loading, refreshing, hasError, selectedIds, loadingDetailId, onToggleSelection, onPageChange, onView, onActivate, changingPackageId, onChangePackage }: Props) {
   const busy = loading;
   const selectableIds = rows.filter((item) => item.status === "PENDING").map((item) => item.id);
   const selectedVisibleCount = selectableIds.filter((id) => selectedIds.includes(id)).length;
@@ -101,14 +98,9 @@ export function RegistrationsTable({ rows, pagination, loading, refreshing, hasE
                   </button>
                 </TableCell>
                 <TableCell><span className="font-mono text-xs text-[#176746]">{item.package.code}</span><span className="ml-2 text-[#344c40]">{item.package.name}</span></TableCell>
-                <TableCell><span className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${item.status === "ACTIVE" ? "bg-[#eaf5ee] text-[#176746]" : "bg-[#f1f2f1] text-[#52635a]"}`}>{item.status === "PENDING" ? "Đang chờ" : item.status === "ACTIVE" ? "Đang hoạt động" : "Đã hủy"}</span></TableCell>
+                <TableCell><span className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${item.status === "ACTIVE" ? "bg-[#eaf5ee] text-[#176746]" : "bg-[#f1f2f1] text-[#52635a]"}`}>{item.status === "PENDING" ? "Đang chờ" : "Đang hoạt động"}</span></TableCell>
                 <TableCell className="whitespace-nowrap text-[#587267] tabular-nums">{formatDate(item.createdAt)}</TableCell>
                 <TableCell>
-                  {item.status === "CANCELLED" ? (
-                    <Button type="button" variant="ghost" size="sm" disabled={reactivatingIds.includes(item.id)} aria-busy={reactivatingIds.includes(item.id)} onClick={() => onReactivate(item)} aria-label={`Kích hoạt lại đăng ký của ${item.tenantEmail}`} className="text-[#217a58] hover:bg-[#eaf5ee] disabled:opacity-100">{reactivatingIds.includes(item.id) ? "Đang xử lý..." : "Kích hoạt lại"}</Button>
-                  ) : (
-                    <Button type="button" variant="ghost" size="sm" onClick={() => onCancelRegistration(item)} aria-label={`Hủy đăng ký của ${item.tenantEmail}`} className="text-[#b42318] hover:bg-[#fff4f2]">Hủy gói</Button>
-                  )}
                   {item.status === "ACTIVE" && (item.package.code === "HC_PRO" || item.package.code === "HC_FREE") && (
                     <Button type="button" variant="ghost" size="icon"
                       onClick={() => onChangePackage(item)}
@@ -121,10 +113,10 @@ export function RegistrationsTable({ rows, pagination, loading, refreshing, hasE
                     </Button>
                   )}
                   {item.status === "PENDING" && (
-                    <Button type="button" variant="ghost" size="icon" onClick={() => onActivate(item)}
+                    <Button type="button" variant="ghost" size="sm" onClick={() => onActivate(item)}
                       title="Kích hoạt" aria-label={`Kích hoạt đăng ký của ${item.tenantEmail}`}
-                      className="size-8 text-[#217a58] hover:bg-[#eaf5ee] hover:text-[#176746]">
-                      <CirclePlay size={16} aria-hidden="true" />
+                      className="text-[#217a58] hover:bg-[#eaf5ee] hover:text-[#176746]">
+                      Kích hoạt
                     </Button>
                   )}
                 </TableCell>

@@ -11,7 +11,6 @@ interface Props {
 const statusLabels = {
   PENDING: "Đang chờ",
   ACTIVE: "Đang hoạt động",
-  CANCELLED: "Đã hủy",
 };
 
 export function RegistrationStatusFilter({ value, onChange }: Props) {
@@ -35,7 +34,7 @@ export function RegistrationStatusFilter({ value, onChange }: Props) {
         </summary>
       </Button>
       <div className="absolute left-0 top-full z-20 mt-2 w-48 rounded-xl border border-[#e0e9e2] bg-white p-1.5 shadow-[0_16px_40px_rgba(23,60,50,0.16)]">
-        {(["PENDING", "ACTIVE", "CANCELLED"] as const).map((option) => (
+        {(["PENDING", "ACTIVE"] as const).map((option) => (
           <button
             key={option}
             type="button"

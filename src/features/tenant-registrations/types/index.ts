@@ -1,4 +1,4 @@
-export type RegistrationStatus = "PENDING" | "ACTIVE" | "CANCELLED";
+export type RegistrationStatus = "PENDING" | "ACTIVE";
 
 export interface RegistrationPackage {
   id: string;
@@ -16,7 +16,6 @@ export interface TenantRegistration {
   status: RegistrationStatus;
   startedAt: string | null;
   endedAt: string | null;
-  cancelledAt: string | null;
   createdAt: string;
   updatedAt: string;
   package: RegistrationPackage;
@@ -49,8 +48,13 @@ export interface CreateRegistrationPayload {
 }
 
 export interface ActivateRegistrationPayload {
-  startedAt: string;
-  endedAt: string;
+  startedAt?: string;
+  endedAt?: string;
+}
+
+export interface UpgradeRegistrationPayload {
+  started_at: string;
+  ended_at: string;
 }
 
 export interface ActivatedRegistration {
