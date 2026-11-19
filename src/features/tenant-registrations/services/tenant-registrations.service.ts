@@ -13,6 +13,22 @@ const registrationPath = (id: string) =>
   `/tenant-registrations/${encodeURIComponent(id)}`;
 
 export const tenantRegistrationsService = {
+  async reactivate(id: string) {
+    const { data } = await api.post<ApiResponse<TenantRegistration>>(`${registrationPath(id)}/reactivate`);
+    return data.data;
+  },
+  async cancel(id: string) {
+    const { data } = await api.post<ApiResponse<TenantRegistration>>(`${registrationPath(id)}/cancel`);
+    return data.data;
+  },
+  async upgrade(id: string) {
+    const { data } = await api.post<ApiResponse<TenantRegistration>>(`${registrationPath(id)}/upgrade`);
+    return data.data;
+  },
+  async downgrade(id: string) {
+    const { data } = await api.post<ApiResponse<TenantRegistration>>(`${registrationPath(id)}/downgrade`);
+    return data.data;
+  },
   async list(query: ListRegistrationsQuery, signal?: AbortSignal) {
     const { data } = await api.get<ApiResponse<RegistrationListResponse>>(
       "/tenant-registrations",

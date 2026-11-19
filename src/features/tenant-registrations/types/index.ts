@@ -1,4 +1,4 @@
-export type RegistrationStatus = "PENDING" | "ACTIVE";
+export type RegistrationStatus = "PENDING" | "ACTIVE" | "CANCELLED";
 
 export interface RegistrationPackage {
   id: string;
@@ -16,6 +16,7 @@ export interface TenantRegistration {
   status: RegistrationStatus;
   startedAt: string | null;
   endedAt: string | null;
+  cancelledAt: string | null;
   createdAt: string;
   updatedAt: string;
   package: RegistrationPackage;

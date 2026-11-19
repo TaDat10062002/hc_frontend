@@ -1,5 +1,6 @@
 import type { MouseEvent } from "react";
-import { Eye, LoaderCircle } from "lucide-react";
+import { CirclePlay, Eye, LoaderCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Pagination, PaginationContent, PaginationItem, PaginationLink,
   PaginationNext, PaginationPrevious,
@@ -10,6 +11,11 @@ import {
 import type { RegistrationPagination, TenantRegistration } from "../types";
 
 interface Props {
+  reactivatingIds: string[];
+  onReactivate: (registration: TenantRegistration) => void;
+  onCancelRegistration: (registration: TenantRegistration) => void;
+  changingPackageId: string | null;
+  onChangePackage: (registration: TenantRegistration) => void;
   rows: TenantRegistration[];
   pagination: RegistrationPagination | null;
   loading: boolean;
@@ -28,8 +34,8 @@ function formatDate(value: string) {
   return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("vi-VN");
 }
 
-export function RegistrationsTable({ rows, pagination, loading, refreshing, hasError, selectedIds, loadingDetailId, onToggleSelection, onPageChange, onView, onActivate }: Props) {
-  const busy = loading || refreshing;
+export function RegistrationsTable({ rows, pagination, loading, refreshing, hasError, selectedIds, loadingDetailId, onToggleSelection, onPageChange, onView, onActivate, changingPackageId, onChangePackage, onCancelRegistration, reactivatingIds, onReactivate }: Props) {
+  const busy = loading;
   const selectableIds = rows.filter((item) => item.status === "PENDING").map((item) => item.id);
   const selectedVisibleCount = selectableIds.filter((id) => selectedIds.includes(id)).length;
   const pageStart = pagination
@@ -46,7 +52,7 @@ export function RegistrationsTable({ rows, pagination, loading, refreshing, hasE
   return (
     <div className="mt-6 overflow-hidden rounded-2xl bg-white shadow-[0_12px_32px_rgba(23,60,50,0.055)]">
       <div className="overflow-x-auto">
-        <Table className="min-w-[850px]" aria-busy={busy}>
+        <Table className="min-w-[850px]" aria-busy={loading || refreshing}>
           <TableCaption>Danh sách đăng ký gói tenant</TableCaption>
           <TableHeader className="bg-[#f5f9f6]">
             <TableRow className="hover:bg-[#f5f9f6]">
@@ -71,7 +77,7 @@ export function RegistrationsTable({ rows, pagination, loading, refreshing, hasE
           <TableBody>
             {loading && <TableRow><TableCell colSpan={6} className="h-64 text-center"><span role="status" className="inline-flex items-center gap-2 text-[#587267]"><LoaderCircle size={18} className="motion-safe:animate-spin" aria-hidden="true" />Đang tải đăng ký...</span></TableCell></TableRow>}
             {!loading && rows.map((item) => (
-              <TableRow key={item.id} className={`h-16 ${refreshing ? "opacity-60" : ""}`}>
+              <TableRow key={item.id} className="h-16">
                 <TableCell className="w-12 px-4">
                   <input
                     type="checkbox"
@@ -85,7 +91,7 @@ export function RegistrationsTable({ rows, pagination, loading, refreshing, hasE
                 <TableCell>
                   <button
                     type="button"
-                    disabled={busy || loadingDetailId !== null}
+                    
                     onClick={() => onView(item)}
                     aria-label={`Xem chi tiết đăng ký của ${item.tenantEmail}`}
                     className="inline-flex max-w-[20rem] items-center gap-1.5 rounded-lg bg-[#eaf5ee] px-2.5 py-1 text-xs font-bold text-[#176746] underline underline-offset-2 hover:bg-[#d9eee0] focus-visible:outline-2 focus-visible:outline-[#217a58] disabled:cursor-wait disabled:opacity-50"
@@ -95,10 +101,32 @@ export function RegistrationsTable({ rows, pagination, loading, refreshing, hasE
                   </button>
                 </TableCell>
                 <TableCell><span className="font-mono text-xs text-[#176746]">{item.package.code}</span><span className="ml-2 text-[#344c40]">{item.package.name}</span></TableCell>
-                <TableCell><span className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${item.status === "PENDING" ? "bg-[#f1f2f1] text-[#52635a]" : "bg-[#eaf5ee] text-[#176746]"}`}>{item.status === "PENDING" ? "Đang chờ" : "Đang hoạt động"}</span></TableCell>
+                <TableCell><span className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${item.status === "ACTIVE" ? "bg-[#eaf5ee] text-[#176746]" : "bg-[#f1f2f1] text-[#52635a]"}`}>{item.status === "PENDING" ? "Đang chờ" : item.status === "ACTIVE" ? "Đang hoạt động" : "Đã hủy"}</span></TableCell>
                 <TableCell className="whitespace-nowrap text-[#587267] tabular-nums">{formatDate(item.createdAt)}</TableCell>
                 <TableCell>
-                  {item.status === "PENDING" && <button type="button" disabled={busy} onClick={() => onActivate(item)} aria-label={`Kích hoạt đăng ký của ${item.tenantEmail}`} className="min-h-11 rounded-lg bg-[#217a58] px-3 text-sm font-semibold text-white hover:bg-[#176746] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#217a58] disabled:cursor-wait disabled:opacity-50">Kích hoạt</button>}
+                  {item.status === "CANCELLED" ? (
+                    <Button type="button" variant="ghost" size="sm" disabled={reactivatingIds.includes(item.id)} aria-busy={reactivatingIds.includes(item.id)} onClick={() => onReactivate(item)} aria-label={`Kích hoạt lại đăng ký của ${item.tenantEmail}`} className="text-[#217a58] hover:bg-[#eaf5ee] disabled:opacity-100">{reactivatingIds.includes(item.id) ? "Đang xử lý..." : "Kích hoạt lại"}</Button>
+                  ) : (
+                    <Button type="button" variant="ghost" size="sm" onClick={() => onCancelRegistration(item)} aria-label={`Hủy đăng ký của ${item.tenantEmail}`} className="text-[#b42318] hover:bg-[#fff4f2]">Hủy gói</Button>
+                  )}
+                  {item.status === "ACTIVE" && (item.package.code === "HC_PRO" || item.package.code === "HC_FREE") && (
+                    <Button type="button" variant="ghost" size="icon"
+                      onClick={() => onChangePackage(item)}
+                      title={item.package.code === "HC_PRO" ? "Hạ cấp" : "Nâng cấp lên Pro"}
+                      aria-label={`${item.package.code === "HC_PRO" ? "Hạ cấp" : "Nâng cấp lên Pro"} đăng ký của ${item.tenantEmail}`}
+                      aria-busy={changingPackageId === item.id}
+                      className="h-8 w-auto gap-1.5 px-2.5 text-xs text-[#217a58] hover:bg-[#eaf5ee] hover:text-[#176746]">
+                      {changingPackageId === item.id && <LoaderCircle size={14} aria-hidden="true" className="motion-safe:animate-spin" />}
+                      {item.package.code === "HC_PRO" ? "Down to Free" : "Up to Pro"}
+                    </Button>
+                  )}
+                  {item.status === "PENDING" && (
+                    <Button type="button" variant="ghost" size="icon" onClick={() => onActivate(item)}
+                      title="Kích hoạt" aria-label={`Kích hoạt đăng ký của ${item.tenantEmail}`}
+                      className="size-8 text-[#217a58] hover:bg-[#eaf5ee] hover:text-[#176746]">
+                      <CirclePlay size={16} aria-hidden="true" />
+                    </Button>
+                  )}
                 </TableCell>
               </TableRow>
             ))}

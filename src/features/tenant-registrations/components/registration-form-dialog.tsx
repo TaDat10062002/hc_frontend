@@ -1,4 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,14 +47,19 @@ export function RegistrationFormDialog({
   const [selectedPackage, setSelectedPackage] =
     useState<RegistrationPackage | null>(registration?.package ?? null);
   const [permissionRetry, setPermissionRetry] = useState(0);
+  const [packageSelected, setPackageSelected] = useState(false);
   const [packagePermissions, setPackagePermissions] = useState<{
     packageId: string;
     codes: string[];
     loading: boolean;
     error: string | null;
   }>({ packageId: "", codes: [], loading: false, error: null });
-  const { catalog, loading: catalogLoading, error: catalogError, retry: retryCatalog } =
-    usePermissionCatalog(isOpen);
+  const {
+    catalog,
+    loading: catalogLoading,
+    error: catalogError,
+    retry: retryCatalog,
+  } = usePermissionCatalog(isOpen && packageSelected);
   const {
     control,
     handleSubmit,
@@ -62,15 +73,19 @@ export function RegistrationFormDialog({
   });
   const tenantId = useWatch({ control, name: "tenantId" }) ?? "";
   const packageId = useWatch({ control, name: "packageId" }) ?? "";
-  const readOnly = registration?.status === "ACTIVE";
-  const visiblePermissions = packagePermissions.packageId === packageId
-    ? packagePermissions
-    : { packageId, codes: [], loading: Boolean(packageId), error: null };
-  const permissionDetails = new Map(catalog?.map((item) => [item.code, item]) ?? []);
-  const orderedPermissionCodes = [...visiblePermissions.codes].sort((a, b) =>
-    (permissionDetails.get(a)?.displayOrder ?? Number.MAX_SAFE_INTEGER) -
-      (permissionDetails.get(b)?.displayOrder ?? Number.MAX_SAFE_INTEGER) ||
-    a.localeCompare(b),
+  const readOnly = Boolean(registration && registration.status !== "PENDING");
+  const visiblePermissions =
+    packagePermissions.packageId === packageId
+      ? packagePermissions
+      : { packageId, codes: [], loading: Boolean(packageId), error: null };
+  const permissionDetails = new Map(
+    catalog?.map((item) => [item.code, item]) ?? [],
+  );
+  const orderedPermissionCodes = [...visiblePermissions.codes].sort(
+    (a, b) =>
+      (permissionDetails.get(a)?.displayOrder ?? Number.MAX_SAFE_INTEGER) -
+        (permissionDetails.get(b)?.displayOrder ?? Number.MAX_SAFE_INTEGER) ||
+      a.localeCompare(b),
   );
 
   useLayoutEffect(() => {
@@ -90,6 +105,7 @@ export function RegistrationFormDialog({
         : "",
     );
     setSelectedPackage(registration?.package ?? null);
+    setPackageSelected(false);
     setSubmitError("");
   }, [registration, reset]);
 
@@ -97,14 +113,29 @@ export function RegistrationFormDialog({
     if (!isOpen || !packageId) return;
     let cancelled = false;
     setPackagePermissions({ packageId, codes: [], loading: true, error: null });
-    void packagesService.findOne(packageId).then((details) => {
-      if (!cancelled)
-        setPackagePermissions({ packageId, codes: details.permissionCodes, loading: false, error: null });
-    }).catch((cause: unknown) => {
-      if (!cancelled)
-        setPackagePermissions({ packageId, codes: [], loading: false, error: getErrorMessage(cause) });
-    });
-    return () => { cancelled = true; };
+    void packagesService
+      .findOne(packageId)
+      .then((details) => {
+        if (!cancelled)
+          setPackagePermissions({
+            packageId,
+            codes: details.permissionCodes,
+            loading: false,
+            error: null,
+          });
+      })
+      .catch((cause: unknown) => {
+        if (!cancelled)
+          setPackagePermissions({
+            packageId,
+            codes: [],
+            loading: false,
+            error: getErrorMessage(cause),
+          });
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen, packageId, permissionRetry]);
 
   async function submit(values: CreateRegistrationPayload) {
@@ -171,7 +202,7 @@ export function RegistrationFormDialog({
         </h2>
         <p className="mt-1 text-sm text-[#587267]">
           {readOnly
-            ? "Đăng ký đang hoạt động chỉ có thể xem."
+            ? "Đăng ký này chỉ có thể xem."
             : registration
               ? "Chọn gói mới cho tenant này."
               : "Chọn tenant và gói để tạo đăng ký."}
@@ -184,20 +215,45 @@ export function RegistrationFormDialog({
       >
         {registration && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-[#f5f9f6] px-3 py-2 text-xs text-[#587267]">
-            <span className={`font-semibold ${registration.status === "ACTIVE" ? "text-[#176746]" : "text-[#52635a]"}`}>
-              {registration.status === "PENDING" ? "Đang chờ" : "Đang hoạt động"}
+            <span
+              className={`font-semibold ${registration.status === "ACTIVE" ? "text-[#176746]" : "text-[#52635a]"}`}
+            >
+              {registration.status === "PENDING" ? "Đang chờ" : registration.status === "ACTIVE" ? "Đang hoạt động" : "Đã hủy"}
             </span>
-            <span>Tạo: {new Date(registration.createdAt).toLocaleString("vi-VN")}</span>
-            <span>Cập nhật: {new Date(registration.updatedAt).toLocaleString("vi-VN")}</span>
-            {registration.startedAt && <span>Bắt đầu: {new Date(registration.startedAt).toLocaleString("vi-VN")}</span>}
-            {registration.endedAt && <span>Kết thúc: {new Date(registration.endedAt).toLocaleString("vi-VN")}</span>}
+            <span>
+              Tạo: {new Date(registration.createdAt).toLocaleString("vi-VN")}
+            </span>
+            <span>
+              Cập nhật:{" "}
+              {new Date(registration.updatedAt).toLocaleString("vi-VN")}
+            </span>
+            {registration.startedAt && (
+              <span>
+                Bắt đầu:{" "}
+                {new Date(registration.startedAt).toLocaleString("vi-VN")}
+              </span>
+            )}
+            {registration.endedAt && (
+              <span>
+                Kết thúc:{" "}
+                {new Date(registration.endedAt).toLocaleString("vi-VN")}
+              </span>
+            )}
+            {registration.cancelledAt && <span>Đã hủy: {new Date(registration.cancelledAt).toLocaleString("vi-VN")}</span>}
           </div>
         )}
         <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-5">
-          <section aria-labelledby="selected-package-title" className="min-w-0 rounded-xl border border-[#e0e9e2] bg-[#fbfcfb] p-4 sm:p-5">
+          <section
+            aria-labelledby="selected-package-title"
+            className="min-w-0 rounded-xl border border-[#e0e9e2] bg-[#fbfcfb] p-4 sm:p-5"
+          >
             <div className="mb-5 border-b border-[#e3ece5] pb-4">
-              <h3 id="selected-package-title" className="text-base font-bold">Thông tin gói đăng ký</h3>
-              <p className="mt-1 text-sm text-[#587267]">Tenant, gói và các thông số của đăng ký.</p>
+              <h3 id="selected-package-title" className="text-base font-bold">
+                Thông tin gói đăng ký
+              </h3>
+              <p className="mt-1 text-sm text-[#587267]">
+                Tenant, gói và các thông số của đăng ký.
+              </p>
             </div>
             <div className="space-y-4">
               <ReferenceSelect
@@ -225,6 +281,7 @@ export function RegistrationFormDialog({
                 error={errors.packageId?.message}
                 disabled={readOnly || isSubmitting}
                 onChange={(id, label, details) => {
+                  setPackageSelected(Boolean(id));
                   setValue("packageId", id, { shouldValidate: true });
                   clearErrors("packageId");
                   setPackageLabel(label);
@@ -234,56 +291,170 @@ export function RegistrationFormDialog({
             </div>
             {selectedPackage ? (
               <div className="mt-5 grid gap-3 border-t border-[#e3ece5] pt-5 sm:grid-cols-2">
-                <div><label htmlFor="selected-package-code" className="mb-1 block text-xs font-semibold text-[#587267]">Mã gói</label><Input id="selected-package-code" value={selectedPackage.code} readOnly className={readOnlyFieldClassName} /></div>
-                <div><label htmlFor="selected-package-name" className="mb-1 block text-xs font-semibold text-[#587267]">Tên gói</label><Input id="selected-package-name" value={selectedPackage.name} readOnly className={readOnlyFieldClassName} /></div>
-                <div className="sm:col-span-2"><label htmlFor="selected-package-max-users" className="mb-1 block text-xs font-semibold text-[#587267]">Số người dùng tối đa</label><Input id="selected-package-max-users" value={selectedPackage.maxUsers} readOnly className={readOnlyFieldClassName} /></div>
+                <div>
+                  <label
+                    htmlFor="selected-package-code"
+                    className="mb-1 block text-xs font-semibold text-[#587267]"
+                  >
+                    Mã gói
+                  </label>
+                  <Input
+                    id="selected-package-code"
+                    value={selectedPackage.code}
+                    readOnly
+                    className={readOnlyFieldClassName}
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="selected-package-name"
+                    className="mb-1 block text-xs font-semibold text-[#587267]"
+                  >
+                    Tên gói
+                  </label>
+                  <Input
+                    id="selected-package-name"
+                    value={selectedPackage.name}
+                    readOnly
+                    className={readOnlyFieldClassName}
+                  />
+                </div>
                 <div className="sm:col-span-2">
-                  <p id="selected-package-description-label" className="mb-1 text-xs font-semibold text-[#587267]">Mô tả</p>
-                  <div aria-labelledby="selected-package-description-label" className="min-h-20 whitespace-pre-wrap break-words rounded-lg border border-[#dfe9e2] bg-[#f5f9f6] px-3 py-2 text-sm leading-6 text-[#344c40]">
+                  <label
+                    htmlFor="selected-package-max-users"
+                    className="mb-1 block text-xs font-semibold text-[#587267]"
+                  >
+                    Số người dùng tối đa
+                  </label>
+                  <Input
+                    id="selected-package-max-users"
+                    value={selectedPackage.maxUsers}
+                    readOnly
+                    className={readOnlyFieldClassName}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <p
+                    id="selected-package-description-label"
+                    className="mb-1 text-xs font-semibold text-[#587267]"
+                  >
+                    Mô tả
+                  </p>
+                  <div
+                    aria-labelledby="selected-package-description-label"
+                    className="min-h-20 whitespace-pre-wrap break-words rounded-lg border border-[#dfe9e2] bg-[#f5f9f6] px-3 py-2 text-sm leading-6 text-[#344c40]"
+                  >
                     {selectedPackage.description || "Không có mô tả."}
                   </div>
                 </div>
               </div>
-            ) : <p className="mt-5 border-t border-[#e3ece5] pt-5 text-sm text-[#587267]">Chọn một gói để xem thông tin.</p>}
+            ) : (
+              <p className="mt-5 border-t border-[#e3ece5] pt-5 text-sm text-[#587267]">
+                Chọn một gói để xem thông tin.
+              </p>
+            )}
           </section>
-          <section aria-labelledby="registration-permissions-title" className="min-w-0 rounded-xl border border-[#e0e9e2] bg-white p-4 sm:p-5">
+          <section
+            aria-labelledby="registration-permissions-title"
+            className="min-w-0 rounded-xl border border-[#e0e9e2] bg-white p-4 sm:p-5"
+          >
             <div className="mb-5 flex flex-wrap items-start justify-between gap-2 border-b border-[#e3ece5] pb-4">
               <div>
-                <h3 id="registration-permissions-title" className="text-base font-bold">Danh sách quyền</h3>
-                <p className="mt-1 text-sm text-[#587267]">Các quyền thuộc gói đang chọn.</p>
+                <h3
+                  id="registration-permissions-title"
+                  className="text-base font-bold"
+                >
+                  Danh sách quyền
+                </h3>
+                <p className="mt-1 text-sm text-[#587267]">
+                  Các quyền thuộc gói đang chọn.
+                </p>
               </div>
               <span className="rounded-full bg-[#eaf5ee] px-3 py-1 text-xs font-semibold text-[#176746]">
-                {visiblePermissions.loading ? "Đang tải" : `${orderedPermissionCodes.length} quyền`}
+                {visiblePermissions.loading
+                  ? "Đang tải"
+                  : `${orderedPermissionCodes.length} quyền`}
               </span>
             </div>
-            {!packageId && <p className="rounded-lg bg-[#f5f9f6] px-4 py-6 text-center text-sm text-[#587267]">Chọn gói ở bên trái để xem quyền.</p>}
-            {packageId && visiblePermissions.loading && <p role="status" className="text-sm text-[#587267]">Đang tải quyền của gói...</p>}
+            {!packageId && (
+              <p className="rounded-lg bg-[#f5f9f6] px-4 py-6 text-center text-sm text-[#587267]">
+                Chọn gói ở bên trái để xem quyền.
+              </p>
+            )}
+            {packageId && visiblePermissions.loading && (
+              <p role="status" className="text-sm text-[#587267]">
+                Đang tải quyền của gói...
+              </p>
+            )}
             {packageId && visiblePermissions.error && (
-              <div role="alert" className="rounded-lg border border-[#f1cfca] bg-[#fff4f2] p-4 text-sm text-[#9c2419]">
+              <div
+                role="alert"
+                className="rounded-lg border border-[#f1cfca] bg-[#fff4f2] p-4 text-sm text-[#9c2419]"
+              >
                 <p>Không thể tải quyền của gói. {visiblePermissions.error}</p>
-                <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => setPermissionRetry((value) => value + 1)}>Thử lại</Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-3"
+                  onClick={() => setPermissionRetry((value) => value + 1)}
+                >
+                  Thử lại
+                </Button>
               </div>
             )}
-            {packageId && !visiblePermissions.loading && !visiblePermissions.error && (
-              <>
-                {catalogLoading && <p role="status" className="mb-3 text-xs text-[#587267]">Đang tải tên quyền...</p>}
-                {catalogError && <p role="alert" className="mb-3 text-xs text-[#9c2419]">Không thể tải tên quyền. Danh sách vẫn hiển thị mã quyền. <button type="button" className="font-semibold underline" onClick={retryCatalog}>Thử lại</button></p>}
-                {orderedPermissionCodes.length > 0 ? (
-                  <ul className="max-h-[55dvh] space-y-2 overflow-y-auto pr-1">
-                    {orderedPermissionCodes.map((code) => {
-                      const permission = permissionDetails.get(code);
-                      return (
-                        <li key={code} className="rounded-lg border border-[#e3ece5] bg-[#f8faf8] px-3 py-2.5">
-                          <p className="text-sm font-semibold text-[#173c32]">{permission?.name ?? code}</p>
-                          <p className="mt-0.5 break-all font-mono text-xs text-[#176746]">{code}</p>
-                          {permission?.description && <p className="mt-1 text-xs leading-5 text-[#587267]">{permission.description}</p>}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : <p className="rounded-lg bg-[#f5f9f6] px-4 py-6 text-center text-sm text-[#587267]">Gói này chưa có quyền.</p>}
-              </>
-            )}
+            {packageId &&
+              !visiblePermissions.loading &&
+              !visiblePermissions.error && (
+                <>
+                  {catalogLoading && (
+                    <p role="status" className="mb-3 text-xs text-[#587267]">
+                      Đang tải tên quyền...
+                    </p>
+                  )}
+                  {catalogError && (
+                    <p role="alert" className="mb-3 text-xs text-[#9c2419]">
+                      Không thể tải tên quyền. Danh sách vẫn hiển thị mã quyền.{" "}
+                      <button
+                        type="button"
+                        className="font-semibold underline"
+                        onClick={retryCatalog}
+                      >
+                        Thử lại
+                      </button>
+                    </p>
+                  )}
+                  {orderedPermissionCodes.length > 0 ? (
+                    <ul className="max-h-[55dvh] space-y-2 overflow-y-auto pr-1">
+                      {orderedPermissionCodes.map((code) => {
+                        const permission = permissionDetails.get(code);
+                        return (
+                          <li
+                            key={code}
+                            className="rounded-lg border border-[#e3ece5] bg-[#f8faf8] px-3 py-2.5"
+                          >
+                            <p className="text-sm font-semibold text-[#173c32]">
+                              {permission?.name ?? code}
+                            </p>
+                            <p className="mt-0.5 break-all font-mono text-xs text-[#176746]">
+                              {code}
+                            </p>
+                            {permission?.description && (
+                              <p className="mt-1 text-xs leading-5 text-[#587267]">
+                                {permission.description}
+                              </p>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <p className="rounded-lg bg-[#f5f9f6] px-4 py-6 text-center text-sm text-[#587267]">
+                      Gói này chưa có quyền.
+                    </p>
+                  )}
+                </>
+              )}
           </section>
         </div>
         {submitError && (
