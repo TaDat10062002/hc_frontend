@@ -39,22 +39,16 @@ export function useUsersPage() {
     limit: 5,
     ...(search ? { search } : {}),
     ...(filters.status ? { status: filters.status } : {}),
-    ...Object.fromEntries(
-      Object.entries(filters).filter(
-        ([key, value]) => key !== "search" && key !== "status" && value,
-      ),
-    ),
+    ...(filters.tenant_id ? { tenant_id: filters.tenant_id } : {}),
   };
   const list = useUsersList(query, valid);
   const disabled = !list.data || list.loading || list.refreshing;
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setSearch(filters.search.trim());
-      setPage(1);
-    }, 400);
+    const timer = window.setTimeout(() => setSearch(filters.search.trim()), 400);
     return () => window.clearTimeout(timer);
   }, [filters.search]);
+
   useEffect(() => {
     if (list.data && page > Math.max(1, list.data.pagination.totalPages))
       setPage(Math.max(1, list.data.pagination.totalPages));
@@ -77,32 +71,64 @@ export function useUsersPage() {
       return [...next];
     });
   }
-  function changePage(next: number) { setSelectedIds([]); setPage(next); }
+  function changePage(next: number) {
+    setSelectedIds([]);
+    setPage(next);
+  }
   function openBulkDelete() {
     if (disabled) return;
-    const targets = list.data?.items.filter((user) => selectedIds.includes(user.id) && user.status !== "DELETED") ?? [];
-    if (targets.length) { setBulkAction("delete"); setBulkTargets(targets); }
+    const targets =
+      list.data?.items.filter(
+        (user) => selectedIds.includes(user.id) && user.status !== "DELETED",
+      ) ?? [];
+    if (targets.length) {
+      setBulkAction("delete");
+      setBulkTargets(targets);
+    }
   }
   function openBulkRestore() {
     if (disabled) return;
-    const targets = list.data?.items.filter((user) => selectedIds.includes(user.id) && user.status === "DELETED") ?? [];
-    if (targets.length) { setBulkAction("restore"); setBulkTargets(targets); }
+    const targets =
+      list.data?.items.filter(
+        (user) => selectedIds.includes(user.id) && user.status === "DELETED",
+      ) ?? [];
+    if (targets.length) {
+      setBulkAction("restore");
+      setBulkTargets(targets);
+    }
   }
-  const selectedUsers = list.data?.items.filter((user) => selectedIds.includes(user.id)) ?? [];
-  const deleteCount = selectedUsers.filter((user) => user.status !== "DELETED").length;
-  const restoreCount = selectedUsers.filter((user) => user.status === "DELETED").length;
+  const selectedUsers =
+    list.data?.items.filter((user) => selectedIds.includes(user.id)) ?? [];
+  const deleteCount = selectedUsers.filter(
+    (user) => user.status !== "DELETED",
+  ).length;
+  const restoreCount = selectedUsers.filter(
+    (user) => user.status === "DELETED",
+  ).length;
   async function confirmBulkAction() {
     if (!bulkTargets || !bulkTargets.length || bulkTargets.length > 100) return;
-    await mutate(async () => {
-      const ids = bulkTargets.map((user) => user.id);
-      const count = bulkAction === "restore"
-        ? (await usersService.bulkRestore(ids)).restoredCount
-        : (await usersService.bulkDelete(ids)).deletedCount;
-      if (count !== bulkTargets.length) {
-        list.retry();
-        throw new Error("Số user đã xử lý không khớp. Vui lòng tải lại danh sách để kiểm tra.");
-      }
-    }, bulkAction === "restore" ? `Đã khôi phục ${bulkTargets.length} user về Hoạt động.` : `Đã xóa mềm ${bulkTargets.length} user.`, () => { setSelectedIds([]); setBulkTargets(null); });
+    await mutate(
+      async () => {
+        const ids = bulkTargets.map((user) => user.id);
+        const count =
+          bulkAction === "restore"
+            ? (await usersService.bulkRestore(ids)).restoredCount
+            : (await usersService.bulkDelete(ids)).deletedCount;
+        if (count !== bulkTargets.length) {
+          list.retry();
+          throw new Error(
+            "Số user đã xử lý không khớp. Vui lòng tải lại danh sách để kiểm tra.",
+          );
+        }
+      },
+      bulkAction === "restore"
+        ? `Đã khôi phục ${bulkTargets.length} user về Hoạt động.`
+        : `Đã xóa mềm ${bulkTargets.length} user.`,
+      () => {
+        setSelectedIds([]);
+        setBulkTargets(null);
+      },
+    );
   }
 
   const rememberTenants = useCallback((items: Tenant[]) => {
@@ -173,23 +199,24 @@ export function useUsersPage() {
   async function saveUser(values: UserFormFields) {
     if (!form) return;
     if (form.user) return;
-      await mutate(
-        () => usersService.create(createPayload(values)),
-        "Đã tạo user ACTIVE.",
-        () => {
-          setForm(null);
-          resetFilters();
-        },
-      );
+    await mutate(
+      () => usersService.create(createPayload(values)),
+      "Đã tạo user ACTIVE.",
+      () => {
+        setForm(null);
+        resetFilters();
+      },
+    );
   }
   async function confirmAction() {
     if (!action) return;
     const { user } = action;
     await mutate(
-      () => usersService.setStatus(
-                user.id,
-                user.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
-              ),
+      () =>
+        usersService.setStatus(
+          user.id,
+          user.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
+        ),
       "Đã cập nhật trạng thái user.",
       () => setAction(null),
     );
@@ -198,7 +225,7 @@ export function useUsersPage() {
     if (!passwordUser || passwordUser.status === "DELETED") return;
     await mutate(
       () => usersService.password(passwordUser.id, password),
-      "Đã đặt mật khẩu. Mật khẩu mới áp dụng cho lần đăng nhập tiếp theo.",
+      "Đã đặt lại mật khẩu. Mật khẩu mới áp dụng cho lần đăng nhập tiếp theo.",
       () => setPasswordUser(null),
     );
   }

@@ -32,7 +32,11 @@ export function TenantsToolbar({
     <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
       <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
         <div className="relative min-w-[180px] max-w-[260px] flex-1 sm:w-60 sm:flex-none">
-          <Search size={17} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#587267]" />
+          <Search
+            size={17}
+            aria-hidden="true"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#587267]"
+          />
           <Input
             ref={searchInputRef}
             aria-label="Tìm tenant theo tên hoặc slug"
@@ -59,7 +63,9 @@ export function TenantsToolbar({
       </div>
       {selectedCount > 0 && (
         <div className="ml-auto flex items-center gap-3">
-          <p className="text-sm text-[#587267]">Đã chọn {selectedCount} tenant</p>
+          <p className="text-sm text-[#587267]">
+            Đã chọn {selectedCount} tenant
+          </p>
           <Button
             type="button"
             variant="outline"

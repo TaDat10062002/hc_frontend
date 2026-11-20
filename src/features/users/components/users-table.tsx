@@ -8,7 +8,7 @@ import { statusLabels } from "../user-utils";
 import type { UsersTableProps } from "../types";
 
 const headingClassName = "whitespace-nowrap text-xs font-bold uppercase tracking-[0.08em] text-[#344c40]";
-const actionClassName = "size-9 shrink-0 rounded-lg border-[#dce9df] p-0 text-[#217a58] hover:bg-[#f0f7f2]";
+const actionClassName = "size-9 shrink-0 rounded-lg border-[#dce9df] p-0 text-[#217a58] hover:bg-[#f0f7f2] disabled:opacity-100";
 function formatDate(value: string) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat("vi-VN", {
@@ -73,9 +73,9 @@ export function UsersTable({ items, pagination, loading, refreshing, disabled, s
           )}
           {!loading && items.map((user) => (
             <TableRow key={user.id} className="h-16">
-              <TableCell className="w-12 px-4"><input type="checkbox" aria-label={`Chọn user ${user.name}`} disabled={disabled || (selectedIds.length >= 100 && !selectedIds.includes(user.id))} checked={selectedIds.includes(user.id)} onChange={(event) => onToggleSelection([user.id], event.target.checked)} className="size-4 cursor-pointer accent-[#217a58] disabled:cursor-not-allowed disabled:opacity-40" /></TableCell>
+              <TableCell className="w-12 px-4"><input type="checkbox" aria-label={`Chọn user ${user.name}`} disabled={disabled || (selectedIds.length >= 100 && !selectedIds.includes(user.id))} checked={selectedIds.includes(user.id)} onChange={(event) => onToggleSelection([user.id], event.target.checked)} className="size-4 cursor-pointer accent-[#217a58] disabled:cursor-not-allowed disabled:opacity-100" /></TableCell>
               <TableCell className="font-medium text-[#173c32]">
-                <button type="button" disabled={disabled} onClick={() => onDetail(user)} aria-label="Xem chi tiết" title={`Xem chi tiết user ${user.name}`} className="inline-flex items-center gap-1.5 rounded-lg bg-[#eaf5ee] px-2.5 py-1 font-mono text-xs font-bold tracking-wide text-[#176746] underline underline-offset-2 hover:bg-[#d9eee0] focus-visible:outline-2 focus-visible:outline-[#217a58] disabled:cursor-wait disabled:opacity-50">
+                <button type="button" disabled={disabled} onClick={() => onDetail(user)} aria-label="Xem chi tiết" title={`Xem chi tiết user ${user.name}`} className="inline-flex items-center gap-1.5 rounded-lg bg-[#eaf5ee] px-2.5 py-1 font-mono text-xs font-bold tracking-wide text-[#176746] underline underline-offset-2 hover:bg-[#d9eee0] focus-visible:outline-2 focus-visible:outline-[#217a58] disabled:cursor-wait disabled:opacity-100">
                   {user.name}<Eye size={12} aria-hidden="true" className="shrink-0" />
                 </button>
                 <p className="mt-1 whitespace-nowrap text-xs text-[#587267]">{user.email}</p>
@@ -89,7 +89,7 @@ export function UsersTable({ items, pagination, loading, refreshing, disabled, s
                   {user.status !== "DELETED" && (
                     <>
                       <Switch checked={user.status === "ACTIVE"} disabled={disabled} onCheckedChange={() => onAction({ user, action: "status" })} aria-label={user.status === "ACTIVE" ? "Ngừng hoạt động" : "Kích hoạt"} className="disabled:opacity-100" />
-                      <Button type="button" title="Đặt mật khẩu" aria-label="Đặt mật khẩu" variant="outline" size="sm" className={actionClassName} disabled={disabled} onClick={() => onPassword(user)}><KeyRound size={16} aria-hidden="true" /></Button>
+                      <Button type="button" title="Đặt lại mật khẩu" aria-label="Đặt lại mật khẩu" variant="outline" size="sm" className={actionClassName} disabled={disabled} onClick={() => onPassword(user)}><KeyRound size={16} aria-hidden="true" /></Button>
                     </>
                   )}
                 </div>

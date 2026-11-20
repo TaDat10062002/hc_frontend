@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react";
+import { useRef, type MouseEvent } from "react";
 import { Eye, LoaderCircle, Pencil } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -19,6 +19,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { PackagePagination, PackageSummary } from "../types";
+import { PackageConfirmationDialog, type PackageConfirmationHandle } from "./package-confirmation-dialog";
 
 const headingClassName =
   "whitespace-nowrap text-xs font-bold uppercase tracking-[0.08em] text-[#344c40]";
@@ -60,6 +61,18 @@ export function PackagesTable({
   onChangeStatus,
   changingStatusId,
 }: PackagesTableProps) {
+  const confirmationRef = useRef<PackageConfirmationHandle>(null);
+
+  async function confirmStatusChange(item: PackageSummary) {
+    const action = item.status === "ACTIVE" ? "Ngừng hoạt động" : "Kích hoạt";
+    const confirmed = await confirmationRef.current?.confirm({
+      title: `Xác nhận ${action.toLowerCase()} gói?`,
+      description: `Bạn có muốn ${action.toLowerCase()} gói ${item.code} · ${item.name}?`,
+      confirmLabel: action,
+    });
+    if (confirmed) onChangeStatus(item);
+  }
+
   const visibleIds = rows
     .filter((item) => item.status === "INACTIVE")
     .map((item) => item.id);
@@ -226,7 +239,7 @@ export function PackagesTable({
                     checked={item.status === "ACTIVE"}
                     disabled={changingStatusId !== null}
                     className="disabled:opacity-100"
-                    onCheckedChange={() => onChangeStatus(item)}
+                    onCheckedChange={() => void confirmStatusChange(item)}
                     aria-label={
                       changingStatusId === item.id
                         ? `Đang cập nhật trạng thái gói ${item.name}`
@@ -303,6 +316,7 @@ export function PackagesTable({
           </Pagination>
         )}
       </div>
+      <PackageConfirmationDialog ref={confirmationRef} />
     </div>
   );
 }

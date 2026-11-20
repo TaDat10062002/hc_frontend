@@ -18,7 +18,7 @@ function load(file, imports) {
 const { usersService: users } = load("services/users.service.ts", { "@/lib/api": { api } });
 const { activeTenantsService: tenants } = load("services/active-tenants.service.ts", { "@/lib/api": { api } });
 const signal = new AbortController().signal;
-const query = { page: 1, limit: 5, status: "INACTIVE", search: "an", tenant_id: "tenant", created_from: "2026-11-20", created_to: "2026-11-20", updated_from: "2026-11-20", updated_to: "2026-11-20" };
+const query = { page: 1, limit: 5, status: "INACTIVE", search: "an", tenant_id: "tenant" };
 const create = { name: "An", email: "an@example.com", password: " ".repeat(10), tenant_id: "tenant", role: "EDITOR" };
 const patch = { name: "Bình", avatar_url: null };
 for (const response of [await users.list(query, signal), await users.findOne("a/b", signal), await users.create(create), await users.setStatus("a/b", "INACTIVE"), await users.bulkDelete(["user-one", "user-two"]), await users.bulkRestore(["user-one", "user-two"]), await users.password("a/b", " ".repeat(10)), await tenants.list("opaque+/=", signal)]) assert.equal(response, sentinel);
@@ -42,12 +42,8 @@ assert.equal(calls[8].method, "post");
 assert.equal(calls[8].args[0], "/users/bulk-delete");
 assert.deepEqual(JSON.parse(JSON.stringify(calls[8].args[1])), { ids: ["user-one", "user-two"] });
 const utils = load("user-utils.ts", { "@/shared/errors": { getErrorMessage: () => "fallback", isApiError: (e) => Boolean(e?.status) } });
-const { emptyFilters, filterErrors, validCalendarDate, createPayload, updatePayload, userError } = utils;
-assert.equal(validCalendarDate("2024-02-29"), true);
-for (const date of ["2026-02-29", "2026-04-31", "2026-13-01", "0000-01-01", "2026-1-01"]) assert.equal(validCalendarDate(date), false);
-assert.ok(filterErrors({ ...emptyFilters, created_from: "2026-11-21", created_to: "2026-11-20" }).created_to);
+const { emptyFilters, filterErrors, createPayload, updatePayload, userError } = utils;
 assert.ok(filterErrors({ ...emptyFilters, tenant_id: "invalid" }).tenant_id);
-assert.ok(filterErrors({ ...emptyFilters, updated_from: "2026-11-21", updated_to: "2026-11-20" }).updated_to);
 const user = { name: "An", email: "an@example.com", avatar_url: "https://example.com/a.png", role: null, tenant_id: "old" };
 const fields = { ...user, role: "", password: " ".repeat(10), avatar_url: user.avatar_url };
 assert.equal(Object.keys(updatePayload(user, fields)).length, 0);
@@ -62,4 +58,4 @@ assert.deepEqual(Object.keys(payload).sort(), ["email", "name", "password", "rol
 for (const message of ["User email already exists.", "Tenant user limit reached.", "Tenant already has an ACTIVE ADMIN.", "Tenant has no active registration."]) assert.equal(userError({ status: 409, message, code: "CONFLICT" }), message);
 assert.match(userError({ status: 401 }), /đăng nhập/);
 assert.match(userError({ status: 403 }), /SUPERADMIN/);
-console.log("PASS: ten service contracts including bulk-delete, ID encoding, GET cancellation, date/UUID validation, partial PATCH, ADMIN lock, role null, password preservation, server conflicts.");
+console.log("PASS: ten service contracts including bulk-delete, ID encoding, GET cancellation, UUID validation, partial PATCH, ADMIN lock, role null, password preservation, server conflicts.");

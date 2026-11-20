@@ -14,7 +14,7 @@ Client dùng cookie session và base URL hiện có, bóc envelope `data.data`. 
 
 | Lệnh | Đường dẫn tương đối | Query/body |
 | --- | --- | --- |
-| GET | `/users` | page=1, limit=5; search, status, tenant_id, created_from/to, updated_from/to; bỏ trường trống |
+| GET | `/users` | page=1, limit=5; search theo t?n/email, status, tenant_id; bỏ trường trống |
 | GET | `/users/:id` | Chi tiết trước mở form, kể cả DELETED |
 | POST | `/users` | name, email, password, tenant_id, role ADMIN/EDITOR; không avatar/status |
 | PATCH | `/users/:id` | Chỉ name/email/role/tenant_id thay đổi từ form; không PATCH rỗng |

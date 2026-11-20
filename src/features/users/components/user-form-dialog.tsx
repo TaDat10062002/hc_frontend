@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/password-input";
 import { isApiError } from "@/shared/errors";
 import {
   selectClassName,
@@ -218,9 +219,8 @@ export function UserFormDialog({
                 >
                   Mật khẩu * (10–128 ký tự)
                 </label>
-                <Input
+                <PasswordInput
                   id="user-password"
-                  type="password"
                   autoComplete="new-password"
                   {...register("password", {
                     minLength: {
@@ -245,9 +245,8 @@ export function UserFormDialog({
                 >
                   Xác nhận mật khẩu *
                 </label>
-                <Input
+                <PasswordInput
                   id="user-confirmPassword"
-                  type="password"
                   autoComplete="new-password"
                   {...register("confirmPassword", {
                     required: "Vui lòng nhập lại mật khẩu.",

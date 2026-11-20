@@ -29,10 +29,6 @@ export interface ListUsersQuery {
   search?: string;
   status?: UserStatus;
   tenant_id?: string;
-  created_from?: string;
-  created_to?: string;
-  updated_from?: string;
-  updated_to?: string;
 }
 export type UserFilters = Required<Omit<ListUsersQuery, "page" | "limit" | "status">> & { status: UserStatus | "" };
 export interface CreateUserPayload {
@@ -62,6 +58,7 @@ export interface ApiResponse<T> { success: boolean; message: string; data: T }
 export interface ActiveTenantsResponse { items: Tenant[]; nextCursor: string | null; hasMore: boolean }
 export interface UserDialogProps { title: string; busy?: boolean; onClose: () => void; children: ReactNode }
 export interface TenantSelectProps {
+  hideLabel?: boolean;
   wideDropdown?: boolean;
   loadOnMount?: boolean;
   id: string;

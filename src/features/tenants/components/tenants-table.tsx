@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react";
+import { useRef, type MouseEvent } from "react";
 import { Eye, LoaderCircle, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -20,6 +20,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Tenant, TenantPagination } from "../types";
+import { PackageConfirmationDialog, type PackageConfirmationHandle } from "@/features/packages/components/package-confirmation-dialog";
 
 interface Props {
   rows: Tenant[];
@@ -71,6 +72,23 @@ export function TenantsTable({
   onRestore,
   restoringId,
 }: Props) {
+  const confirmationRef = useRef<PackageConfirmationHandle>(null);
+
+  async function confirmAction(tenant: Tenant, restore = false) {
+    const action = restore ? "Khôi phục" : tenant.status === "ACTIVE" ? "Ngừng hoạt động" : "Kích hoạt";
+    const confirmed = await confirmationRef.current?.confirm({
+      title: `Xác nhận ${action.toLowerCase()} tenant?`,
+      description: restore
+        ? `Bạn có muốn khôi phục tenant ${tenant.name} về trạng thái ngừng hoạt động?`
+        : `Bạn có muốn ${action.toLowerCase()} tenant ${tenant.name}?`,
+      confirmLabel: action,
+    });
+    if (confirmed) {
+      if (restore) onRestore(tenant);
+      else onChangeStatus(tenant);
+    }
+  }
+
   const visibleIds = rows
     .filter((item) => item.status !== "DELETED")
     .map((item) => item.id);
@@ -222,7 +240,7 @@ export function TenantsTable({
                           variant="outline"
                           size="sm"
                           disabled={restoringId !== null}
-                          onClick={() => onRestore(tenant)}
+                          onClick={() => void confirmAction(tenant, true)}
                           className="rounded-lg border-[#dce9df] text-[#217a58] hover:bg-[#f0f7f2]"
                         >
                           <RotateCcw size={15} aria-hidden="true" />{" "}
@@ -234,7 +252,7 @@ export function TenantsTable({
                         <Switch
                           checked={tenant.status === "ACTIVE"}
                           disabled={changingStatusId !== null}
-                          onCheckedChange={() => onChangeStatus(tenant)}
+                          onCheckedChange={() => void confirmAction(tenant)}
                           aria-label={
                             changingStatusId === tenant.id
                               ? `Đang cập nhật trạng thái tenant ${tenant.name}`
@@ -313,6 +331,7 @@ export function TenantsTable({
           </Pagination>
         )}
       </div>
+      <PackageConfirmationDialog ref={confirmationRef} />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { useActiveTenants } from "../hooks/use-active-tenants";
 import { selectClassName } from "../user-utils";
 import type { TenantSelectProps } from "../types";
 
-export function TenantSelect({ id, value, selectedLabel, disabled, error, required, loadOnMount = false, wideDropdown = false, onChange, onTenantsLoaded }: TenantSelectProps) {
+export function TenantSelect({ id, value, selectedLabel, disabled, error, required, hideLabel = false, loadOnMount = false, wideDropdown = false, onChange, onTenantsLoaded }: TenantSelectProps) {
   const [activated, setActivated] = useState(false);
   const [open, setOpen] = useState(false);
   const [openAbove, setOpenAbove] = useState(false);
@@ -42,10 +42,10 @@ export function TenantSelect({ id, value, selectedLabel, disabled, error, requir
     setOpen(true);
   }
   return (
-    <div ref={rootRef} className="relative min-w-0 space-y-2" onKeyDown={(event) => {
+    <div ref={rootRef} className={`relative min-w-0 ${hideLabel ? "" : "space-y-2"}`} onKeyDown={(event) => {
       if (open && event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close(); }
     }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
-      <label htmlFor={`${id}-trigger`} className="block text-sm font-medium">Tenant{required ? " *" : ""}</label>
+      <label htmlFor={`${id}-trigger`} className={hideLabel ? "sr-only" : "block text-sm font-medium"}>Tenant{required ? " *" : ""}</label>
       <Button ref={triggerRef} id={`${id}-trigger`} type="button" variant="outline" disabled={disabled} aria-haspopup="listbox" aria-expanded={open && !disabled} aria-controls={id} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} className={`${selectClassName} justify-between font-normal shadow-none`} onClick={() => { if (open) close(); else openSelect(); }} onKeyDown={(event) => {
         if (["ArrowDown", "ArrowUp"].includes(event.key)) { event.preventDefault(); openSelect(); }
       }}>

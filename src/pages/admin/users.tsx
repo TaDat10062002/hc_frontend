@@ -20,8 +20,30 @@ export function UsersPage() {
         onReset={page.resetFilters}
         onTenantsLoaded={page.rememberTenants}
       >
-        {page.deleteCount > 0 && <Button type="button" variant="outline" disabled={page.disabled} onClick={page.openBulkDelete} className="mr-3 h-11 rounded-xl border-[#f1cfca] text-[#b42318] hover:bg-[#fff4f2]"><Trash2 size={16} aria-hidden="true" />Xóa đã chọn ({page.deleteCount})</Button>}
-        {page.restoreCount > 0 && <Button type="button" variant="outline" disabled={page.disabled} onClick={page.openBulkRestore} className="mr-3 h-11 rounded-xl border-[#dce9df] text-[#217a58] hover:bg-[#f0f7f2]"><RotateCcw size={16} aria-hidden="true" />Khôi phục đã chọn ({page.restoreCount})</Button>}
+        {page.deleteCount > 0 && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={page.disabled}
+            onClick={page.openBulkDelete}
+            className="mr-3 h-11 rounded-xl border-[#f1cfca] text-[#b42318] hover:bg-[#fff4f2]"
+          >
+            <Trash2 size={16} aria-hidden="true" />
+            Xóa đã chọn ({page.deleteCount})
+          </Button>
+        )}
+        {page.restoreCount > 0 && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={page.disabled}
+            onClick={page.openBulkRestore}
+            className="mr-3 h-11 rounded-xl border-[#dce9df] text-[#217a58] hover:bg-[#f0f7f2]"
+          >
+            <RotateCcw size={16} aria-hidden="true" />
+            Khôi phục đã chọn ({page.restoreCount})
+          </Button>
+        )}
         <Button
           onClick={page.openCreate}
           className="h-11 shrink-0 rounded-xl bg-[#217a58] px-4 text-white shadow-sm hover:bg-[#19694b]"
@@ -84,7 +106,14 @@ export function UsersPage() {
           onSave={page.savePassword}
         />
       )}
-      {page.bulkTargets && <BulkUsersActionDialog action={page.bulkAction} users={page.bulkTargets} onClose={page.closeBulkDelete} onConfirm={page.confirmBulkAction} />}
+      {page.bulkTargets && (
+        <BulkUsersActionDialog
+          action={page.bulkAction}
+          users={page.bulkTargets}
+          onClose={page.closeBulkDelete}
+          onConfirm={page.confirmBulkAction}
+        />
+      )}
     </section>
   );
 }

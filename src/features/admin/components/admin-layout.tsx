@@ -1,9 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
-import { ClipboardList, LifeBuoy, LogOut, Menu, Package, UsersRound, UserRound, X } from "lucide-react";
+import {
+  ClipboardList,
+  LifeBuoy,
+  LogOut,
+  Menu,
+  Package,
+  UsersRound,
+  UserRound,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/password-input";
 import { showError } from "@/shared/errors";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { AuthLoading } from "@/features/auth/components/auth-loading";
@@ -137,7 +147,9 @@ export function AdminLayout() {
             to="/tenants"
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#217a58] ${
-                isActive ? "bg-[#e8f4ec] text-[#217a58]" : "text-[#71887c] hover:bg-[#f1f7f3]"
+                isActive
+                  ? "bg-[#e8f4ec] text-[#217a58]"
+                  : "text-[#71887c] hover:bg-[#f1f7f3]"
               }`
             }
           >
@@ -148,12 +160,14 @@ export function AdminLayout() {
             to="/tenant-registrations"
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#217a58] ${
-                isActive ? "bg-[#e8f4ec] text-[#217a58]" : "text-[#71887c] hover:bg-[#f1f7f3]"
+                isActive
+                  ? "bg-[#e8f4ec] text-[#217a58]"
+                  : "text-[#71887c] hover:bg-[#f1f7f3]"
               }`
             }
           >
             <ClipboardList size={18} aria-hidden="true" />
-            Quản lý gói
+            Quản lý gói thuê
           </NavLink>
           <NavLink
             to="/users"
@@ -188,17 +202,26 @@ export function AdminLayout() {
               </h1>
             )}
             {location.pathname === "/tenants" && (
-              <h1 id="tenants-title" className="truncate text-lg font-bold tracking-tight text-[#173c32]">
+              <h1
+                id="tenants-title"
+                className="truncate text-lg font-bold tracking-tight text-[#173c32]"
+              >
                 Quản lý tenant
               </h1>
             )}
             {location.pathname === "/tenant-registrations" && (
-              <h1 id="tenant-registrations-title" className="truncate text-lg font-bold tracking-tight text-[#173c32]">
+              <h1
+                id="tenant-registrations-title"
+                className="truncate text-lg font-bold tracking-tight text-[#173c32]"
+              >
                 Quản lý gói
               </h1>
             )}
             {location.pathname === "/users" && (
-              <h1 id="users-title" className="truncate text-lg font-bold tracking-tight text-[#173c32]">
+              <h1
+                id="users-title"
+                className="truncate text-lg font-bold tracking-tight text-[#173c32]"
+              >
                 Quản lý user
               </h1>
             )}
@@ -306,11 +329,10 @@ export function AdminLayout() {
                   >
                     Mật khẩu hiện tại
                   </label>
-                  <Input
+                  <PasswordInput
                     className="h-[46px] border-[#dfe9e2] focus-visible:border-[#5caa80] focus-visible:ring-[#5caa80]/20"
                     id="current-password"
                     autoFocus
-                    type="password"
                     autoComplete="current-password"
                     value={currentPassword}
                     onChange={(event) => setCurrentPassword(event.target.value)}
@@ -323,10 +345,9 @@ export function AdminLayout() {
                   >
                     Mật khẩu mới
                   </label>
-                  <Input
+                  <PasswordInput
                     className="h-[46px] border-[#dfe9e2] focus-visible:border-[#5caa80] focus-visible:ring-[#5caa80]/20"
                     id="new-password"
-                    type="password"
                     autoComplete="new-password"
                     value={newPassword}
                     onChange={(event) => setNewPassword(event.target.value)}
