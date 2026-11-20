@@ -155,6 +155,15 @@ export function AdminLayout() {
             <ClipboardList size={18} aria-hidden="true" />
             Quản lý gói
           </NavLink>
+          <NavLink
+            to="/users"
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#217a58] ${isActive ? "bg-[#e8f4ec] text-[#217a58]" : "text-[#71887c] hover:bg-[#f1f7f3]"}`
+            }
+          >
+            <UserRound size={18} aria-hidden="true" />
+            Quản lý user
+          </NavLink>
         </aside>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
@@ -186,6 +195,11 @@ export function AdminLayout() {
             {location.pathname === "/tenant-registrations" && (
               <h1 id="tenant-registrations-title" className="truncate text-lg font-bold tracking-tight text-[#173c32]">
                 Quản lý gói
+              </h1>
+            )}
+            {location.pathname === "/users" && (
+              <h1 id="users-title" className="truncate text-lg font-bold tracking-tight text-[#173c32]">
+                Quản lý user
               </h1>
             )}
           </div>

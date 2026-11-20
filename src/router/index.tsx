@@ -4,6 +4,7 @@ import { ProtectedRoute } from "@/features/admin/components/protected-route";
 import { AdminPage } from "@/pages/admin/index";
 import { PackagesPage } from "@/pages/admin/packages";
 import { TenantsPage } from "@/pages/admin/tenants";
+import { UsersPage } from "@/pages/admin/users";
 import { TenantRegistrationsPage } from "@/pages/admin/tenant-registrations";
 import { ForgotPasswordPage } from "@/pages/public/forgot-password";
 import { LoginPage } from "@/pages/public/login";
@@ -28,6 +29,7 @@ export function AppRouter() {
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/packages" element={<PackagesPage />} />
             <Route path="/tenants" element={<TenantsPage />} />
+            <Route path="/users" element={<UsersPage />} />
             <Route path="/tenant-registrations" element={<TenantRegistrationsPage />} />
           </Route>
         </Route>
