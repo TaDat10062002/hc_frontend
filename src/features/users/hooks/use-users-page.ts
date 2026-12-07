@@ -199,7 +199,7 @@ export function useUsersPage() {
     if (!form) return;
     const { user } = form;
     if (user) {
-      if (user.status === "DELETED") return;
+      if (user.status === "DELETED" && user.role !== "ADMIN") return;
       const payload = updatePayload(user, values);
       if (!Object.keys(payload).length) return;
       await mutate(

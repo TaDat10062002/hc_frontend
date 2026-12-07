@@ -2,13 +2,14 @@ import type { CatalogItem, PermissionModule } from "./types";
 
 const groupNames: Record<string, string> = {
   user: "Người dùng",
+  role: "Vai trò",
   category: "Danh mục",
   section: "Chuyên mục",
   article: "Bài viết",
   review: "Duyệt bài",
   media: "Thư viện media",
   settings: "Cài đặt",
-  child_tenant: "Đơn vị con",
+  chatbot: "Chatbot AI",
 };
 
 export function groupPermissionCatalog(

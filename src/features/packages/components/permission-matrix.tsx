@@ -98,7 +98,7 @@ export function PermissionMatrix({
             </div>
             <Switch
               checked={allSelected}
-          disabled={readOnly}
+              disabled={readOnly}
               onCheckedChange={(checked) => onChange(checked ? allCodes : [])}
               aria-label="Chọn tất cả quyền của mọi module"
             />
@@ -134,7 +134,7 @@ export function PermissionMatrix({
                     </div>
                     <Switch
                       checked={moduleSelected}
-                  disabled={readOnly}
+                      disabled={readOnly}
                       onCheckedChange={(checked) => setModule(codes, checked)}
                       aria-label={`Chọn tất cả quyền của module ${module.name}`}
                     />
@@ -150,7 +150,7 @@ export function PermissionMatrix({
                         </span>
                         <Switch
                           checked={selected.has(permission.code)}
-                      disabled={readOnly}
+                          disabled={readOnly}
                           onCheckedChange={(checked) =>
                             setPermission(permission.code, checked)
                           }

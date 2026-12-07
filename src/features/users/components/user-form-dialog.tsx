@@ -22,6 +22,8 @@ export function UserFormDialog({
   onTenantsLoaded,
 }: UserFormDialogProps) {
   const readOnly = user?.status === "DELETED";
+  // ADMIN đã xóa vẫn được đổi sang quyền khác.
+  const roleEditable = !readOnly || user?.role === "ADMIN";
   const locked = Boolean(user);
   const tenantLabel = user?.tenant_id ?? "";
   const pending = useRef(false);
@@ -42,7 +44,7 @@ export function UserFormDialog({
     },
   });
   const tenantId = useWatch({ control, name: "tenant_id" });
-  const roles = useAssignableRoles(readOnly ? "" : tenantId);
+  const roles = useAssignableRoles(roleEditable ? tenantId : "");
   const roleOptions = roles.items.map((role) => ({
     id: role.id,
     label: `${role.name} (${role.code})`,
@@ -51,7 +53,7 @@ export function UserFormDialog({
   if (user?.role_id && !roleOptions.some((role) => role.id === user.role_id))
     roleOptions.unshift({ id: user.role_id, label: user.role ?? user.role_id });
   async function submit(fields: UserFormFields) {
-    if (pending.current || readOnly) return;
+    if (pending.current || !roleEditable) return;
     pending.current = true;
     try {
       await onSave(fields);
@@ -100,7 +102,7 @@ export function UserFormDialog({
           </div>
         )}
         <fieldset
-          disabled={isSubmitting || readOnly}
+          disabled={isSubmitting}
           className="grid min-w-0 gap-4 sm:grid-cols-2"
         >
           <div className="min-w-0">
@@ -140,13 +142,13 @@ export function UserFormDialog({
               htmlFor="user-role"
               className="mb-2 block text-sm font-medium"
             >
-              Role{!readOnly ? " *" : ""}
+              Role{roleEditable ? " *" : ""}
             </label>
             <select
               id="user-role"
               className={selectClassName}
               disabled={
-                readOnly || !tenantId || roles.loading || Boolean(roles.error)
+                !roleEditable || !tenantId || roles.loading || Boolean(roles.error)
               }
               aria-busy={roles.loading}
               {...register("role_id", {
@@ -190,6 +192,7 @@ export function UserFormDialog({
             <Input
               id="user-name"
               autoFocus
+              disabled={readOnly}
               {...register("name", {
                 validate: (value) =>
                   Boolean(value.trim()) || "Vui lòng nhập tên.",
@@ -278,11 +281,17 @@ export function UserFormDialog({
           >
             Đóng
           </Button>
-          {user?.status === "DELETED" ? (
-            <Button type="button" onClick={() => onRestore(user)}>
+          {user?.status === "DELETED" && (
+            <Button
+              type="button"
+              variant={roleEditable ? "outline" : "default"}
+              disabled={isSubmitting}
+              onClick={() => onRestore(user)}
+            >
               Khôi phục user
             </Button>
-          ) : (
+          )}
+          {roleEditable && (
             <Button
               type="submit"
               disabled={isSubmitting || Boolean(user && !isDirty)}
