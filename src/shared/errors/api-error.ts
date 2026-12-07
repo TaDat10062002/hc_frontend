@@ -2,10 +2,8 @@ export class ApiError extends Error {
   constructor(
     public code: string,
     public status?: number,
-    public details?: Record<string, string[]>,
-    message?: string,
   ) {
-    super(message ?? code);
+    super(code);
     this.name = "ApiError";
   }
 }

@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { isApiError } from "@/shared/errors";
+import { toastApiError } from "@/shared/errors/toast-api-error";
 import type { Tenant } from "@/features/tenants/types";
 import { usersService } from "../services/users.service";
 import {
   createPayload,
   emptyFilters,
   filterErrors,
-  userError,
+  updatePayload,
 } from "../user-utils";
 import { useUsersList } from "./use-users-list";
 import type {
@@ -29,7 +30,6 @@ export function useUsersPage() {
   const [bulkTargets, setBulkTargets] = useState<User[] | null>(null);
   const [bulkAction, setBulkAction] = useState<"delete" | "restore">("delete");
   const [tenantLabels, setTenantLabels] = useState<Record<string, string>>({});
-  const [detailError, setDetailError] = useState("");
   const detailRequest = useRef<AbortController | null>(null);
   const busy = useRef(false);
   const errors = filterErrors(filters);
@@ -163,13 +163,12 @@ export function useUsersPage() {
     if (disabled || detailRequest.current) return;
     const controller = new AbortController();
     detailRequest.current = controller;
-    setDetailError("");
     try {
       const details = await usersService.findOne(user.id, controller.signal);
       if (!controller.signal.aborted) setForm({ user: details });
     } catch (cause: unknown) {
       if (!controller.signal.aborted) {
-        setDetailError(userError(cause));
+        toastApiError(cause);
         if (isApiError(cause) && cause.status === 404) list.retry();
       }
     } finally {
@@ -198,7 +197,18 @@ export function useUsersPage() {
   }
   async function saveUser(values: UserFormFields) {
     if (!form) return;
-    if (form.user) return;
+    const { user } = form;
+    if (user) {
+      if (user.status === "DELETED") return;
+      const payload = updatePayload(user, values);
+      if (!Object.keys(payload).length) return;
+      await mutate(
+        () => usersService.update(user.id, payload),
+        "Đã cập nhật user.",
+        () => setForm(null),
+      );
+      return;
+    }
     await mutate(
       () => usersService.create(createPayload(values)),
       "Đã tạo user ACTIVE.",
@@ -252,7 +262,6 @@ export function useUsersPage() {
     action,
     passwordUser,
     tenantLabels,
-    detailError,
     rememberTenants,
     changeFilter,
     resetFilters,

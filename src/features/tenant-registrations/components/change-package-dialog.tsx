@@ -1,3 +1,4 @@
+﻿import { ModalErrorToaster } from "@/shared/errors/modal-error-toaster";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,6 +64,7 @@ export function ChangePackageDialog({
       }}
       className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border-0 bg-white p-6 text-[#173c32] shadow-2xl backdrop:bg-[#102b21]/50"
     >
+      <ModalErrorToaster />
       <form noValidate onSubmit={confirm}>
         <h2 id="change-package-title" className="text-lg font-semibold">
           Xác nhận {label}

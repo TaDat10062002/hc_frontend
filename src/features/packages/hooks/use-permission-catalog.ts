@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { getErrorMessage } from "@/shared/errors";
+import { getErrorCode } from "@/shared/errors/get-error-code";
+import { getErrorMessage } from "@/shared/errors/messages-by-code";
 import { systemPermissionsService } from "../services/system-permissions.service";
 import type { CatalogItem } from "../types";
 
@@ -22,7 +23,7 @@ export function usePermissionCatalog(active: boolean) {
         setError(null);
       } catch (cause: unknown) {
         if (cancelled) return;
-        setError(getErrorMessage(cause));
+        setError(getErrorMessage(getErrorCode(cause)));
       }
     }
 

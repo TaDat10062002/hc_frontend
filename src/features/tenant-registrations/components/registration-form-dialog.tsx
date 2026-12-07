@@ -1,3 +1,5 @@
+﻿import { ModalErrorToaster } from "@/shared/errors/modal-error-toaster";
+import { toastApiError } from "@/shared/errors/toast-api-error";
 import {
   useEffect,
   useLayoutEffect,
@@ -6,10 +8,10 @@ import {
   type RefObject,
 } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { toast, Toaster } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getErrorMessage, isApiError } from "@/shared/errors";
+import { getErrorCode } from "@/shared/errors/get-error-code";
+import { getErrorMessage } from "@/shared/errors/messages-by-code";
 import { packagesService } from "@/features/packages/services/packages.service";
 import { usePermissionCatalog } from "@/features/packages/hooks/use-permission-catalog";
 import { ReferenceSelect } from "./reference-select";
@@ -26,7 +28,6 @@ interface Props {
   onClose: () => void;
   onCreate: (payload: CreateRegistrationPayload) => Promise<void>;
   onUpdate: (id: string, packageId: string) => Promise<void>;
-  onRetry: () => void;
 }
 
 const readOnlyFieldClassName =
@@ -39,10 +40,8 @@ export function RegistrationFormDialog({
   onClose,
   onCreate,
   onUpdate,
-  onRetry,
 }: Props) {
   const submittingRef = useRef(false);
-  const [submitError, setSubmitError] = useState("");
   const [tenantLabel, setTenantLabel] = useState("");
   const [packageLabel, setPackageLabel] = useState("");
   const [selectedPackage, setSelectedPackage] =
@@ -107,7 +106,6 @@ export function RegistrationFormDialog({
     );
     setSelectedPackage(registration?.package ?? null);
     setPackageSelected(false);
-    setSubmitError("");
   }, [registration, reset]);
 
   useEffect(() => {
@@ -131,7 +129,7 @@ export function RegistrationFormDialog({
             packageId,
             codes: [],
             loading: false,
-            error: getErrorMessage(cause),
+            error: getErrorMessage(getErrorCode(cause)),
           });
       });
     return () => {
@@ -149,7 +147,6 @@ export function RegistrationFormDialog({
       return;
     }
     submittingRef.current = true;
-    setSubmitError("");
     try {
       if (registration) await onUpdate(registration.id, values.packageId);
       else
@@ -159,26 +156,7 @@ export function RegistrationFormDialog({
         });
       dialogRef.current?.close();
     } catch (cause: unknown) {
-      if (isApiError(cause)) {
-        for (const [field, messages] of Object.entries(cause.details ?? {})) {
-          if (field === "tenantId" || field === "packageId")
-            setError(field, { type: "server", message: messages[0] });
-        }
-        if (cause.status === 409) {
-          if (!registration) {
-            toast.error("Tenant này đã đăng ký gói trước đó!", {
-              id: "tenant-registration-already-exists",
-              toasterId: "registration-form-errors",
-            });
-            return;
-          }
-          setSubmitError(
-            "Đăng ký đã đổi trạng thái và không thể sửa. Vui lòng tải lại.",
-          );
-          return;
-        }
-      }
-      setSubmitError(getErrorMessage(cause));
+      toastApiError(cause);
     } finally {
       submittingRef.current = false;
     }
@@ -194,11 +172,10 @@ export function RegistrationFormDialog({
       }}
       onClose={() => {
         reset();
-        setSubmitError("");
         onClose();
       }}
     >
-      <Toaster id="registration-form-errors" richColors position="top-right" />
+      <ModalErrorToaster />
       <div className="border-b border-[#e9f0eb] bg-[#f5f9f6] px-5 py-4 sm:px-6">
         <h2 id="registration-dialog-title" className="text-lg font-bold">
           {readOnly
@@ -465,23 +442,6 @@ export function RegistrationFormDialog({
               )}
           </section>
         </div>
-        {submitError && (
-          <div
-            role="alert"
-            className="rounded-xl border border-[#f1cfca] bg-[#fff4f2] p-3 text-sm text-[#9c2419]"
-          >
-            <p>{submitError}</p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="mt-2"
-              onClick={onRetry}
-            >
-              Tải lại danh sách
-            </Button>
-          </div>
-        )}
         <div className="flex justify-end gap-2 border-t border-[#e9f0eb] pt-4">
           <Button
             type="button"

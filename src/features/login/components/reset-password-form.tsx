@@ -1,3 +1,4 @@
+﻿import { toastApiError } from "@/shared/errors/toast-api-error";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router";
@@ -12,7 +13,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { showError } from "@/shared/errors";
 import { loginService } from "../services/login.service";
 import type { ResetPasswordFields } from "../types";
 
@@ -42,7 +42,7 @@ export function ResetPasswordForm() {
       toast.success("Đặt lại mật khẩu thành công. Vui lòng đăng nhập.");
       navigate("/login", { replace: true });
     } catch (error) {
-      showError(error);
+      toastApiError(error);
     }
   }
 

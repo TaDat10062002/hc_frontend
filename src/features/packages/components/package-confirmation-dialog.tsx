@@ -1,3 +1,4 @@
+﻿import { ModalErrorToaster } from "@/shared/errors/modal-error-toaster";
 import {
   useEffect,
   useId,
@@ -71,6 +72,7 @@ export function PackageConfirmationDialog({
         if (resolveRef.current) finish(false);
       }}
     >
+      <ModalErrorToaster />
       <span className="grid size-11 place-items-center rounded-xl bg-[#e4f2e8] text-[#217a58]">
         <CircleHelp size={20} aria-hidden="true" />
       </span>

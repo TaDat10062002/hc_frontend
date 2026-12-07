@@ -1,7 +1,8 @@
+﻿import { ModalErrorToaster } from "@/shared/errors/modal-error-toaster";
+import { toastApiError } from "@/shared/errors/toast-api-error";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getErrorMessage } from "@/shared/errors";
 import { tenantRegistrationsService } from "../services/tenant-registrations.service";
 import type {
   ActivatedRegistration,
@@ -69,7 +70,7 @@ export function ActivateRegistrationDialog({
       setResult(activated);
       onActivated();
     } catch (cause: unknown) {
-      setError(getErrorMessage(cause));
+      toastApiError(cause);
     } finally {
       requestRef.current = false;
       setSubmitting(false);
@@ -89,6 +90,7 @@ export function ActivateRegistrationDialog({
         onClose();
       }}
     >
+      <ModalErrorToaster />
       <div className="border-b border-[#e9f0eb] bg-[#f5f9f6] px-5 py-4 sm:px-6">
         <h2 id="activate-registration-title" className="text-lg font-bold">
           {result ? "Kích hoạt thành công" : "Kích hoạt đăng ký"}

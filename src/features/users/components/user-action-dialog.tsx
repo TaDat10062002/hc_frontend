@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+﻿import { toastApiError } from "@/shared/errors/toast-api-error";
+import { ModalErrorToaster } from "@/shared/errors/modal-error-toaster";
+import { useLayoutEffect, useRef, useState } from "react";
 import { CircleHelp } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { userError } from "../user-utils";
 import type { UserActionDialogProps } from "../types";
 
 export function UserActionDialog({
@@ -10,9 +11,7 @@ export function UserActionDialog({
   onConfirm,
 }: UserActionDialogProps) {
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
   const pending = useRef(false);
-  const errorRef = useRef<HTMLParagraphElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
@@ -23,9 +22,6 @@ export function UserActionDialog({
       opener?.focus();
     };
   }, []);
-  useEffect(() => {
-    if (error) errorRef.current?.focus();
-  }, [error]);
   const title = user.status === "ACTIVE"
           ? "Ngừng hoạt động user"
           : "Kích hoạt user";
@@ -33,11 +29,10 @@ export function UserActionDialog({
     if (pending.current) return;
     pending.current = true;
     setBusy(true);
-    setError("");
     try {
       await onConfirm();
     } catch (cause: unknown) {
-      setError(userError(cause));
+      toastApiError(cause);
     } finally {
       pending.current = false;
       setBusy(false);
@@ -55,6 +50,7 @@ export function UserActionDialog({
         if (!busy) onClose();
       }}
     >
+      <ModalErrorToaster />
       <span className="grid size-11 place-items-center rounded-xl bg-[#e4f2e8] text-[#217a58]">
         <CircleHelp size={20} aria-hidden="true" />
       </span>
@@ -62,16 +58,6 @@ export function UserActionDialog({
       <p id="user-status-description" className="mt-2 break-words text-sm leading-6 text-[#587267]">
         Bạn có muốn {title.toLowerCase()} {user.name} · {user.email}?
       </p>
-      {error && (
-        <p
-          ref={errorRef}
-          tabIndex={-1}
-          role="alert"
-          className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800"
-        >
-          {error}
-        </p>
-      )}
       <div className="mt-6 flex flex-wrap justify-end gap-3">
         <Button
           autoFocus

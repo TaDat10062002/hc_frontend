@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { tenantsService } from "@/features/tenants/services/tenants.service";
 import { packagesService } from "@/features/packages/services/packages.service";
-import { getErrorMessage } from "@/shared/errors";
+import { getErrorCode } from "@/shared/errors/get-error-code";
+import { getErrorMessage } from "@/shared/errors/messages-by-code";
 import type { RegistrationPackage } from "../types";
 
 interface Option {
@@ -76,7 +77,7 @@ export function ReferenceSelect({
         if (!cancelled)
           setResult({
             options: [],
-            error: getErrorMessage(cause),
+            error: getErrorMessage(getErrorCode(cause)),
             loaded: true,
           });
       }

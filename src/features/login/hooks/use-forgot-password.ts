@@ -1,5 +1,5 @@
+﻿import { toastApiError } from "@/shared/errors/toast-api-error";
 import { useState, type FormEvent } from "react";
-import { showError } from "@/shared/errors";
 import { loginService } from "../services/login.service";
 
 export function useForgotPassword() {
@@ -17,7 +17,7 @@ export function useForgotPassword() {
       const response = await loginService.forgotPassword({ email });
       setMessage(response.message);
     } catch (error) {
-      showError(error);
+      toastApiError(error);
     } finally {
       setIsSubmitting(false);
     }

@@ -1,3 +1,4 @@
+﻿import { ModalErrorToaster } from "@/shared/errors/modal-error-toaster";
 import type { RefObject } from "react";
 import { Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,7 @@ export function DeletePackagesDialog({
       }}
       onClose={onClose}
     >
+      <ModalErrorToaster />
       <div className="flex items-start justify-between gap-4 px-6 pt-6">
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#fff0ee] text-[#b42318]">
           <Trash2 size={20} aria-hidden="true" />

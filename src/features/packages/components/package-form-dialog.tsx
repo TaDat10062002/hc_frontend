@@ -1,12 +1,11 @@
+﻿import { ModalErrorToaster } from "@/shared/errors/modal-error-toaster";
+import { toastApiError } from "@/shared/errors/toast-api-error";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Package, X } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getErrorMessage, isApiError } from "@/shared/errors";
 import { usePermissionCatalog } from "../hooks/use-permission-catalog";
-import { getPackageErrorMessage } from "../package-error";
 import { toPackagePayload } from "../package-form";
 import { PermissionMatrix } from "./permission-matrix";
 import type { PackageDetail, PackageFormFields, PackagePayload } from "../types";
@@ -42,7 +41,6 @@ export function PackageFormDialog({
     reset,
     control,
     setValue,
-    setError,
     formState: { errors, isSubmitting },
   } = useForm<PackageFormFields>({
     defaultValues: {
@@ -97,23 +95,7 @@ export function PackageFormDialog({
       }
       closeDialog();
     } catch (cause: unknown) {
-      if (isApiError(cause)) {
-        for (const [field, messages] of Object.entries(cause.details ?? {})) {
-          if (field === "code" || field === "name" || field === "description" || field === "maxUsers" || field === "permissionCodes") {
-            setError(field, { type: "server", message: messages[0] });
-          }
-        }
-        if (cause.status === 409 && /code already exists/i.test(cause.message)) {
-          setError("code", { type: "server", message: "Mã gói đã tồn tại." });
-          toast.error("Mã gói đã tồn tại.");
-          return;
-        }
-        if (cause.status === 409) {
-          toast.error(getPackageErrorMessage(cause));
-          return;
-        }
-      }
-      toast.error(getErrorMessage(cause));
+      toastApiError(cause);
     } finally {
       saveRequestRef.current = false;
     }
@@ -134,6 +116,7 @@ export function PackageFormDialog({
         onClose();
       }}
     >
+      <ModalErrorToaster />
       <div className="flex items-start justify-between gap-4 bg-[#f5f9f6] px-6 py-6">
         <div className="flex items-start gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e4f2e8] text-[#217a58]">

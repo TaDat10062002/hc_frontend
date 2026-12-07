@@ -1,7 +1,8 @@
+﻿import { toastApiError, toastErrorMessage } from "@/shared/errors/toast-api-error";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { getErrorMessage, isApiError } from "@/shared/errors";
-import { getPackageErrorMessage } from "../package-error";
+import axios from "axios";
+import { isApiError } from "@/shared/errors";
 import { packagesService } from "../services/packages.service";
 import type {
   PackageDetail,
@@ -121,7 +122,8 @@ export function usePackagesPage() {
       );
     } catch (cause: unknown) {
       updateDisplayedStatus(item.id, item.status);
-      toast.error(getPackageErrorMessage(cause));
+      if (!axios.isCancel(cause))
+        toastApiError(cause);
     } finally {
       statusRequestRef.current = null;
       setChangingStatusId(null);
@@ -153,11 +155,11 @@ export function usePackagesPage() {
       } else {
         const message = `Đã xóa ${count}/${targets.length} gói. ${targets.length - count} gói chưa xóa; danh sách sẽ được cập nhật để bạn kiểm tra.`;
         setDeleteError(message);
-        toast.error(message);
+        toastErrorMessage(message);
       }
     } catch (cause: unknown) {
-      setDeleteError(getPackageErrorMessage(cause));
-      toast.error(getPackageErrorMessage(cause));
+      if (!axios.isCancel(cause))
+        toastApiError(cause);
     } finally {
       deleteRequestRef.current = false;
       setIsDeleting(false);
@@ -174,10 +176,11 @@ export function usePackagesPage() {
       setFormOpen(true);
     } catch (cause: unknown) {
       if (isApiError(cause) && cause.status === 404) {
-        toast.error("Gói không còn tồn tại.");
+        toastApiError(cause);
         retry();
       } else {
-        toast.error(getErrorMessage(cause));
+        if (!axios.isCancel(cause))
+          toastApiError(cause);
       }
     } finally {
       setLoadingDetailId(null);

@@ -1,6 +1,7 @@
+﻿import { toastApiError, toastErrorMessage } from "@/shared/errors/toast-api-error";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { getErrorMessage, isApiError } from "@/shared/errors";
+import { isApiError } from "@/shared/errors";
 import { tenantsService } from "../services/tenants.service";
 import type {
   Tenant,
@@ -99,10 +100,10 @@ export function useTenantsPage() {
       setFormOpen(true);
     } catch (cause: unknown) {
       if (isApiError(cause) && cause.status === 404) {
-        toast.error("Tenant không còn tồn tại.");
+        toastApiError(cause);
         retry();
       } else {
-        toast.error(getErrorMessage(cause));
+        toastApiError(cause);
       }
     } finally {
       setLoadingDetailId(null);
@@ -127,7 +128,7 @@ export function useTenantsPage() {
       );
     } catch (cause: unknown) {
       updateDisplayedStatus(item.id, item.status);
-      toast.error(getErrorMessage(cause));
+      toastApiError(cause);
     } finally {
       statusRequestRef.current = null;
       setChangingStatusId(null);
@@ -143,7 +144,7 @@ export function useTenantsPage() {
       retry();
       toast.success("Đã khôi phục tenant về trạng thái Ngừng hoạt động.");
     } catch (cause: unknown) {
-      toast.error(getErrorMessage(cause));
+      toastApiError(cause);
     } finally {
       restoreRequestRef.current = null;
       setRestoringId(null);
@@ -174,12 +175,10 @@ export function useTenantsPage() {
       } else {
         const message = `Đã xóa mềm ${count}/${targets.length} tenant. ${targets.length - count} tenant chưa xóa; danh sách sẽ được cập nhật để bạn kiểm tra.`;
         setDeleteError(message);
-        toast.error(message);
+        toastErrorMessage(message);
       }
     } catch (cause: unknown) {
-      const message = getErrorMessage(cause);
-      setDeleteError(message);
-      toast.error(message);
+      toastApiError(cause);
     } finally {
       deleteRequestRef.current = false;
       setIsDeleting(false);

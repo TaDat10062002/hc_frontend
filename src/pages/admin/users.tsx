@@ -56,14 +56,6 @@ export function UsersPage() {
           Vui lòng sửa bộ lọc để tải danh sách.
         </p>
       )}
-      {page.detailError && (
-        <p
-          role="alert"
-          className="rounded-lg bg-red-50 p-3 text-sm text-red-800"
-        >
-          {page.detailError}
-        </p>
-      )}
       {page.list.error && (
         <UsersListError error={page.list.error} onRetry={page.list.retry} />
       )}

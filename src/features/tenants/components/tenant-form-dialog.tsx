@@ -1,10 +1,10 @@
+﻿import { ModalErrorToaster } from "@/shared/errors/modal-error-toaster";
+import { toastApiError } from "@/shared/errors/toast-api-error";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 import { Building2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getErrorMessage, isApiError } from "@/shared/errors";
 import type { Tenant, TenantFormFields, TenantPayload } from "../types";
 
 interface Props {
@@ -21,7 +21,7 @@ export function TenantFormDialog({ dialogRef, editingTenant, onClose, onCreate, 
   const savingRef = useRef(false);
   const tenant = editingTenant;
   const readOnly = tenant?.status === "DELETED";
-  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<TenantFormFields>({ defaultValues: blank });
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<TenantFormFields>({ defaultValues: blank });
 
   useLayoutEffect(() => {
     reset(tenant ? { name: tenant.name, email: tenant.email, slug: tenant.slug } : blank);
@@ -38,18 +38,7 @@ export function TenantFormDialog({ dialogRef, editingTenant, onClose, onCreate, 
       else await onCreate(payload);
       dialogRef.current?.close();
     } catch (cause: unknown) {
-      if (isApiError(cause)) {
-        for (const [field, messages] of Object.entries(cause.details ?? {})) {
-          if (field === "name" || field === "email" || field === "slug") {
-            setError(field, { type: "server", message: messages[0] });
-          }
-        }
-        if (cause.status === 409) {
-          toast.error(/email or slug already exists/i.test(cause.message) ? "Email hoặc slug đã được sử dụng." : "Không thể lưu tenant do dữ liệu đã thay đổi. Vui lòng tải lại.");
-          return;
-        }
-      }
-      toast.error(getErrorMessage(cause));
+      toastApiError(cause);
     } finally {
       savingRef.current = false;
     }
@@ -61,6 +50,7 @@ export function TenantFormDialog({ dialogRef, editingTenant, onClose, onCreate, 
 
   return (
     <dialog ref={dialogRef} data-tenant-dialog aria-labelledby="tenant-dialog-title" aria-describedby="tenant-dialog-description" className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border-0 bg-white p-0 text-[#173c32] shadow-2xl backdrop:bg-[#102b21]/50" onCancel={(event) => { if (isSubmitting) event.preventDefault(); }} onClose={() => { reset(); onClose(); }}>
+      <ModalErrorToaster />
       <div className="flex items-start justify-between gap-3 bg-[#f5f9f6] px-5 py-4">
         <div className="flex items-start gap-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#e4f2e8] text-[#217a58]"><Building2 size={18} aria-hidden="true" /></span>

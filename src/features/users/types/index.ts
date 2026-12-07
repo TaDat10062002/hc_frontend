@@ -2,14 +2,14 @@ import type { ReactNode } from "react";
 import type { Tenant } from "@/features/tenants/types";
 
 export type UserStatus = "ACTIVE" | "INACTIVE" | "DELETED";
-export type UserRole = "ADMIN" | "EDITOR";
 export interface User {
   id: string;
   name: string;
   email: string;
   avatar_url: string | null;
   tenant_id: string;
-  role: UserRole | null;
+  role: string | null;
+  role_id: string | null;
   status: UserStatus;
   createdAt: string;
   updatedAt: string;
@@ -36,14 +36,11 @@ export interface CreateUserPayload {
   email: string;
   password: string;
   tenant_id: string;
-  role: UserRole;
+  role_id: string;
 }
 export interface UpdateUserPayload {
   name?: string;
-  email?: string;
-  avatar_url?: string | null;
-  tenant_id?: string;
-  role?: UserRole;
+  role_id?: string;
 }
 export interface UserFormFields {
   confirmPassword: string;
@@ -51,7 +48,7 @@ export interface UserFormFields {
   email: string;
   password: string;
   tenant_id: string;
-  role: UserRole | "";
+  role_id: string;
 }
 export interface PasswordFormFields { newPassword: string }
 export interface ApiResponse<T> { success: boolean; message: string; data: T }

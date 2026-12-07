@@ -1,3 +1,4 @@
+﻿import { ModalErrorToaster } from "@/shared/errors/modal-error-toaster";
 import { useId, useLayoutEffect, useRef } from "react";
 import { UserRound, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,7 @@ export function UserDialog({
         if (!busy) onClose();
       }}
     >
+      <ModalErrorToaster />
       <div className="-mx-5 -mt-5 mb-4 flex items-center justify-between gap-3 border-b border-[#e9f0eb] bg-[#f5f9f6] px-5 py-4 sm:-mx-6 sm:-mt-6 sm:px-6">
         <div className="flex items-center gap-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#e4f2e8] text-[#217a58]">

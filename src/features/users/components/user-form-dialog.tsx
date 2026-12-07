@@ -1,16 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { toastApiError } from "@/shared/errors/toast-api-error";
+import { useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/password-input";
-import { isApiError } from "@/shared/errors";
 import {
   selectClassName,
   statusLabels,
-  userError,
   uuidPattern,
 } from "../user-utils";
 import type { UserFormDialogProps, UserFormFields } from "../types";
+import { useAssignableRoles } from "../hooks/use-assignable-roles";
 import { TenantSelect } from "./tenant-select";
 import { UserDialog } from "./user-dialog";
 
@@ -21,52 +21,42 @@ export function UserFormDialog({
   onRestore,
   onTenantsLoaded,
 }: UserFormDialogProps) {
-  const readOnly = Boolean(user);
+  const readOnly = user?.status === "DELETED";
   const locked = Boolean(user);
-  const [submitError, setSubmitError] = useState("");
   const tenantLabel = user?.tenant_id ?? "";
   const pending = useRef(false);
-  const errorRef = useRef<HTMLDivElement>(null);
   const {
     register,
     handleSubmit,
     control,
     setValue,
-    setError,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<UserFormFields>({
     defaultValues: {
       name: user?.name ?? "",
       email: user?.email ?? "",
       password: "",
       confirmPassword: "",
-      role: user?.role ?? "",
+      role_id: user?.role_id ?? "",
       tenant_id: user?.tenant_id ?? "",
     },
   });
   const tenantId = useWatch({ control, name: "tenant_id" });
-  useEffect(() => {
-    if (submitError) errorRef.current?.focus();
-  }, [submitError]);
+  const roles = useAssignableRoles(readOnly ? "" : tenantId);
+  const roleOptions = roles.items.map((role) => ({
+    id: role.id,
+    label: `${role.name} (${role.code})`,
+  }));
+  // Giữ role hiện tại của user khi danh sách chưa tải xong hoặc không chứa role đó.
+  if (user?.role_id && !roleOptions.some((role) => role.id === user.role_id))
+    roleOptions.unshift({ id: user.role_id, label: user.role ?? user.role_id });
   async function submit(fields: UserFormFields) {
     if (pending.current || readOnly) return;
     pending.current = true;
-    setSubmitError("");
     try {
       await onSave(fields);
     } catch (cause: unknown) {
-      if (isApiError(cause)) {
-        for (const [field, messages] of Object.entries(cause.details ?? {})) {
-          if (
-            ["name", "email", "role", "tenant_id", "password"].includes(field)
-          )
-            setError(field as keyof UserFormFields, {
-              type: "server",
-              message: messages[0],
-            });
-        }
-      }
-      setSubmitError(userError(cause));
+      toastApiError(cause);
     } finally {
       pending.current = false;
     }
@@ -130,12 +120,13 @@ export function UserFormDialog({
               selectedLabel={tenantLabel}
               disabled={locked || isSubmitting || readOnly}
               error={errors.tenant_id?.message}
-              onChange={(id) =>
+              onChange={(id) => {
+                if (id !== tenantId) setValue("role_id", "");
                 setValue("tenant_id", id, {
                   shouldValidate: true,
                   shouldDirty: true,
-                })
-              }
+                });
+              }}
               onTenantsLoaded={onTenantsLoaded}
             />
             {locked && (
@@ -149,28 +140,45 @@ export function UserFormDialog({
               htmlFor="user-role"
               className="mb-2 block text-sm font-medium"
             >
-              Role{!user ? " *" : ""}
+              Role{!readOnly ? " *" : ""}
             </label>
             <select
               id="user-role"
               className={selectClassName}
-              {...register("role", {
+              disabled={
+                readOnly || !tenantId || roles.loading || Boolean(roles.error)
+              }
+              aria-busy={roles.loading}
+              {...register("role_id", {
                 validate: (value) =>
-                  Boolean(user && user.role === null) ||
+                  Boolean(user && !user.role_id) ||
                   Boolean(value) ||
                   "Vui lòng chọn role.",
               })}
-              {...fieldA11y("role")}
+              {...fieldA11y("role_id")}
             >
-              <option value="" disabled={Boolean(user?.role)}>
-                {user && user.role === null
-                  ? "Chưa có role (giữ nguyên)"
-                  : "Chọn role"}
+              <option value="" disabled={Boolean(user?.role_id)}>
+                {!tenantId
+                  ? "Chọn tenant trước"
+                  : roles.loading
+                    ? "Đang tải role…"
+                    : "Chọn role"}
               </option>
-              <option value="ADMIN">ADMIN</option>
-              <option value="EDITOR">EDITOR</option>
+              {roleOptions.map((role) => (
+                <option key={role.id} value={role.id}>
+                  {role.label}
+                </option>
+              ))}
             </select>
-            {fieldError("role")}
+            {roles.error && (
+              <div role="alert" className="mt-1 text-sm text-red-700">
+                <p>{roles.error}</p>
+                <Button type="button" variant="outline" size="sm" onClick={roles.retry}>
+                  Thử lại
+                </Button>
+              </div>
+            )}
+            {fieldError("role_id")}
           </div>
           <div>
             <label
@@ -261,29 +269,6 @@ export function UserFormDialog({
             </>
           )}
         </fieldset>
-        {submitError && (
-          <div
-            ref={errorRef}
-            tabIndex={-1}
-            role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
-          >
-            <p>{submitError}</p>
-            {Object.keys(errors).map((field) => (
-              <a
-                key={field}
-                className="mt-1 block underline"
-                href={`#user-${field}`}
-                onClick={(event) => {
-                  event.preventDefault();
-                  document.getElementById(`user-${field}`)?.focus();
-                }}
-              >
-                {errors[field as keyof UserFormFields]?.message}
-              </a>
-            ))}
-          </div>
-        )}
         <div className="flex flex-wrap justify-end gap-2 border-t border-[#dfe9e2] pt-4">
           <Button
             type="button"
@@ -297,11 +282,14 @@ export function UserFormDialog({
             <Button type="button" onClick={() => onRestore(user)}>
               Khôi phục user
             </Button>
-          ) : !user ? (
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Đang lưu…" : "Tạo user"}
+          ) : (
+            <Button
+              type="submit"
+              disabled={isSubmitting || Boolean(user && !isDirty)}
+            >
+              {isSubmitting ? "Đang lưu…" : user ? "Lưu thay đổi" : "Tạo user"}
             </Button>
-          ) : null}
+          )}
         </div>
       </form>
     </UserDialog>

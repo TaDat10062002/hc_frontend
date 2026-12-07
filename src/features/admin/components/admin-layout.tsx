@@ -1,3 +1,5 @@
+﻿import { ModalErrorToaster } from "@/shared/errors/modal-error-toaster";
+import { toastApiError } from "@/shared/errors/toast-api-error";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import {
@@ -6,6 +8,7 @@ import {
   LogOut,
   Menu,
   Package,
+  ShieldCheck,
   UsersRound,
   UserRound,
   X,
@@ -14,7 +17,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/password-input";
-import { showError } from "@/shared/errors";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { AuthLoading } from "@/features/auth/components/auth-loading";
 import { useAuthLoadingDelay } from "@/features/auth/hooks/use-auth-loading-delay";
@@ -56,7 +58,7 @@ export function AdminLayout() {
       setPanel(null);
       toast.success("Đã cập nhật tên.");
     } catch (error) {
-      showError(error);
+      toastApiError(error);
     } finally {
       setBusy(false);
     }
@@ -80,7 +82,7 @@ export function AdminLayout() {
       toast.success("Đổi mật khẩu thành công. Vui lòng đăng nhập lại.");
       navigate("/login", { replace: true });
     } catch (error) {
-      showError(error);
+      toastApiError(error);
     } finally {
       setBusy(false);
     }
@@ -92,7 +94,7 @@ export function AdminLayout() {
       navigate("/login", { replace: true });
       toast.success("Đăng xuất thành công");
     } catch (error) {
-      showError(error);
+      toastApiError(error);
     } finally {
       setBusy(false);
     }
@@ -178,6 +180,15 @@ export function AdminLayout() {
             <UserRound size={18} aria-hidden="true" />
             Quản lý user
           </NavLink>
+          <NavLink
+            to="/roles"
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#217a58] ${isActive ? "bg-[#e8f4ec] text-[#217a58]" : "text-[#71887c] hover:bg-[#f1f7f3]"}`
+            }
+          >
+            <ShieldCheck size={18} aria-hidden="true" />
+            Quản lý role
+          </NavLink>
         </aside>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
@@ -215,6 +226,11 @@ export function AdminLayout() {
                 className="truncate text-lg font-bold tracking-tight text-[#173c32]"
               >
                 Quản lý gói
+              </h1>
+            )}
+            {location.pathname === "/roles" && (
+              <h1 id="roles-title" className="truncate text-lg font-bold tracking-tight text-[#173c32]">
+                Quản lý role
               </h1>
             )}
             {location.pathname === "/users" && (
@@ -289,6 +305,7 @@ export function AdminLayout() {
           }}
           onClose={() => setPanel(null)}
         >
+      <ModalErrorToaster />
           <div className="mb-6 flex items-center justify-between">
             <h2 id="account-title" className="text-xl font-bold">
               {panel === "name" ? "Cập nhật tên" : "Đổi mật khẩu"}

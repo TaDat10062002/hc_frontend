@@ -1,6 +1,7 @@
+﻿import { toastApiError, toastErrorMessage } from "@/shared/errors/toast-api-error";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { getErrorMessage, isApiError } from "@/shared/errors";
+import { isApiError } from "@/shared/errors";
 import { tenantRegistrationsService } from "../services/tenant-registrations.service";
 import type {
   CreateRegistrationPayload,
@@ -29,7 +30,6 @@ export function useRegistrationsPage() {
   const [loadingDetailId, setLoadingDetailId] = useState<string | null>(null);
   const [deleteTargets, setDeleteTargets] = useState<TenantRegistration[]>([]);
   const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [activationTarget, setActivationTarget] =
     useState<TenantRegistration | null>(null);
   const { data, displayData, loading, refreshing, error, retry } =
@@ -75,9 +75,9 @@ export function useRegistrationsPage() {
       setFormOpen(true);
     } catch (cause: unknown) {
       if (isApiError(cause) && cause.status === 404) {
-        toast.error("Đăng ký không còn tồn tại.");
+        toastApiError(cause);
         retry();
-      } else toast.error(getErrorMessage(cause));
+      } else toastApiError(cause);
     } finally {
       setLoadingDetailId(null);
     }
@@ -96,7 +96,7 @@ export function useRegistrationsPage() {
       setPackageTarget(null);
       retry();
     } catch (cause: unknown) {
-      toast.error(getErrorMessage(cause));
+      toastApiError(cause);
     } finally {
       packageRequestRef.current = false;
       setChangingPackageId(null);
@@ -123,7 +123,6 @@ export function useRegistrationsPage() {
   function openDelete() {
     if (selectedRegistrations.length === 0 || deleteRequestRef.current) return;
     setDeleteTargets([...selectedRegistrations]);
-    setDeleteError(null);
     deleteDialogRef.current?.showModal();
   }
 
@@ -131,7 +130,6 @@ export function useRegistrationsPage() {
     if (deleteTargets.length === 0 || deleteRequestRef.current) return;
     deleteRequestRef.current = true;
     setDeleting(true);
-    setDeleteError(null);
     try {
       const { count } = await tenantRegistrationsService.deleteMany(
         deleteTargets.map((item) => item.id),
@@ -151,11 +149,11 @@ export function useRegistrationsPage() {
           `Đã xóa cứng ${count} đăng ký. Tenant và gói vẫn được giữ nguyên.`,
         );
       else
-        toast.error(
+        toastErrorMessage(
           `Đã xóa ${count}/${deleteTargets.length} đăng ký. Danh sách sẽ được tải lại để bạn kiểm tra.`,
         );
     } catch (cause: unknown) {
-      setDeleteError(getErrorMessage(cause));
+      toastApiError(cause);
     } finally {
       deleteRequestRef.current = false;
       setDeleting(false);
@@ -230,19 +228,15 @@ export function useRegistrationsPage() {
       },
       onCreate: create,
       onUpdate: update,
-      onRetry: retry,
     },
     deleteProps: {
       dialogRef: deleteDialogRef,
       registrations: deleteTargets,
       deleting,
-      error: deleteError,
       onConfirm: () => void deleteRegistration(),
       onClose: () => {
         setDeleteTargets([]);
-        setDeleteError(null);
       },
-      onRetry: retry,
     },
     activationTarget,
     closeActivation: () => setActivationTarget(null),

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { getErrorMessage } from "@/shared/errors";
+import { getErrorCode } from "@/shared/errors/get-error-code";
+import { getErrorMessage } from "@/shared/errors/messages-by-code";
 import { tenantRegistrationsService } from "../services/tenant-registrations.service";
 import type { RegistrationListResponse, RegistrationStatus } from "../types";
 
@@ -44,7 +45,7 @@ export function useRegistrationsList({ page, limit, search, status }: Options) {
           setResult((current) => ({
             key,
             data: current.data,
-            error: getErrorMessage(cause),
+            error: getErrorMessage(getErrorCode(cause)),
           }));
         }
       }

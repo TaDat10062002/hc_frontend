@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import type { ApiResponse, CreateUserPayload, ListUsersQuery, User, UserListResponse } from "../types";
+import type { ApiResponse, CreateUserPayload, ListUsersQuery, UpdateUserPayload, User, UserListResponse } from "../types";
 
 const path = (id: string) => `/users/${encodeURIComponent(id)}`;
 export const usersService = {
@@ -13,6 +13,10 @@ export const usersService = {
   },
   async create(payload: CreateUserPayload) {
     const { data } = await api.post<ApiResponse<User>>("/users", payload);
+    return data.data;
+  },
+  async update(id: string, payload: UpdateUserPayload) {
+    const { data } = await api.patch<ApiResponse<User>>(path(id), payload);
     return data.data;
   },
   async setStatus(id: string, status: "ACTIVE" | "INACTIVE") {

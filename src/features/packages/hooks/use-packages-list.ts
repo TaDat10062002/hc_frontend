@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { getErrorMessage } from "@/shared/errors";
+import { getErrorCode } from "@/shared/errors/get-error-code";
+import { getErrorMessage } from "@/shared/errors/messages-by-code";
 import { packagesService } from "../services/packages.service";
 import type {
   PackageListResponse,
@@ -76,7 +77,7 @@ export function usePackagesList({
           setResult((current) => ({
             key: queryKey,
             data: current.data,
-            error: getErrorMessage(cause),
+            error: getErrorMessage(getErrorCode(cause)),
           }));
         }
       }

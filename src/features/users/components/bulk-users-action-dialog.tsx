@@ -1,6 +1,6 @@
+﻿import { toastApiError } from "@/shared/errors/toast-api-error";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { userError } from "../user-utils";
 import type { BulkUsersActionDialogProps } from "../types";
 import { UserDialog } from "./user-dialog";
 
@@ -15,7 +15,10 @@ export function BulkUsersActionDialog({ action, users, onClose, onConfirm }: Bul
     if (pending.current || !users.length || users.length > 100) return;
     pending.current = true; setBusy(true); setError("");
     try { await onConfirm(); }
-    catch (cause: unknown) { setError(cause instanceof Error && cause.message.startsWith("Số user") ? cause.message : userError(cause)); }
+    catch (cause: unknown) {
+      if (cause instanceof Error && cause.message.startsWith("Số user")) setError(cause.message);
+      else toastApiError(cause);
+    }
     finally { pending.current = false; setBusy(false); }
   }
   return <UserDialog title={restoring ? "Khôi phục user đã chọn?" : "Xóa mềm user đã chọn?"} busy={busy} onClose={onClose}>

@@ -1,10 +1,9 @@
 import axios from "axios";
-import { ApiError, ErrorCode } from "@/shared/errors";
+import { ApiError } from "@/shared/errors";
 
 type ErrorBody = {
+  success?: boolean;
   code?: string;
-  message?: string;
-  data?: { errors?: { field: string; messages: string[] }[] } | null;
 };
 
 export const api = axios.create({
@@ -13,7 +12,13 @@ export const api = axios.create({
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const body = response.data as ErrorBody | null;
+    if (body?.success === false) {
+      return Promise.reject(new ApiError(body.code ?? "UNKNOWN", response.status));
+    }
+    return response;
+  },
   (error: unknown) => {
     if (axios.isCancel(error) || !axios.isAxiosError<ErrorBody>(error)) {
       return Promise.reject(error);
@@ -22,25 +27,16 @@ api.interceptors.response.use(
     if (!error.response) {
       const code =
         error.code === "ECONNABORTED" || error.code === "ETIMEDOUT"
-          ? ErrorCode.TIMEOUT
-          : ErrorCode.NETWORK_ERROR;
+          ? "TIMEOUT"
+          : "NETWORK_ERROR";
       return Promise.reject(new ApiError(code));
     }
 
     const { data, status } = error.response;
-    const details = data?.data?.errors?.reduce<Record<string, string[]>>(
-      (fields, item) => {
-        fields[item.field] = item.messages;
-        return fields;
-      },
-      {},
-    );
     return Promise.reject(
       new ApiError(
-        data?.code ?? ErrorCode.UNKNOWN,
+        data?.code ?? "UNKNOWN",
         status,
-        details,
-        data?.message,
       ),
     );
   },

@@ -1,3 +1,4 @@
+﻿import { ModalErrorToaster } from "@/shared/errors/modal-error-toaster";
 import type { RefObject } from "react";
 import { Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ export function DeleteTenantsDialog({ dialogRef, selectedTenants, deleting, erro
   }
 
   return <dialog ref={dialogRef} aria-labelledby="delete-tenants-title" aria-describedby="delete-tenants-description" className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-0 bg-white p-0 text-[#173c32] shadow-2xl backdrop:bg-[#102b21]/50" onCancel={(event) => { if (deleting) event.preventDefault(); }} onClose={onClose}>
+      <ModalErrorToaster />
     <div className="flex items-start justify-between gap-4 px-6 pt-6">
       <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#fff0ee] text-[#b42318]"><Trash2 size={20} aria-hidden="true" /></span>
       <Button type="button" variant="outline" size="sm" aria-label="Đóng" disabled={deleting} className="size-10 shrink-0 rounded-lg border-[#e9e9e9] bg-white p-0" onClick={closeDialog}><X size={16} aria-hidden="true" /></Button>

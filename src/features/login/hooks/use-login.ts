@@ -1,7 +1,7 @@
+﻿import { toastApiError } from "@/shared/errors/toast-api-error";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { showError } from "@/shared/errors";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import type { LoginRequest } from "../types";
 import { useNavigate } from "react-router";
@@ -28,7 +28,7 @@ export function useLogin() {
         toast.error("Bạn không có quyền truy cập trang quản trị");
       }
     } catch (error) {
-      showError(error);
+      toastApiError(error);
     }
   }
 

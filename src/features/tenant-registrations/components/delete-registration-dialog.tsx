@@ -1,3 +1,4 @@
+﻿import { ModalErrorToaster } from "@/shared/errors/modal-error-toaster";
 import type { RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import type { TenantRegistration } from "../types";
@@ -6,20 +7,16 @@ interface Props {
   dialogRef: RefObject<HTMLDialogElement | null>;
   registrations: TenantRegistration[];
   deleting: boolean;
-  error: string | null;
   onConfirm: () => void;
   onClose: () => void;
-  onRetry: () => void;
 }
 
 export function DeleteRegistrationDialog({
   dialogRef,
   registrations,
   deleting,
-  error,
   onConfirm,
   onClose,
-  onRetry,
 }: Props) {
   return (
     <dialog
@@ -32,6 +29,7 @@ export function DeleteRegistrationDialog({
       }}
       onClose={onClose}
     >
+      <ModalErrorToaster />
       <h2 id="delete-registration-title" className="text-xl font-bold">
         Xóa cứng đăng ký đã chọn?
       </h2>
@@ -44,23 +42,6 @@ export function DeleteRegistrationDialog({
       <div className="mt-4 max-h-32 overflow-y-auto rounded-xl bg-[#f7f9f7] px-4 py-3 text-sm text-[#344c40]">
         {registrations.map((item) => <p key={item.id} className="break-all py-1">{item.tenantEmail} · {item.package.code}</p>)}
       </div>
-      {error && (
-        <div
-          role="alert"
-          className="mt-4 rounded-xl border border-[#f1cfca] bg-[#fff4f2] p-3 text-sm text-[#9c2419]"
-        >
-          <p>{error}</p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="mt-2"
-            onClick={onRetry}
-          >
-            Tải lại danh sách
-          </Button>
-        </div>
-      )}
       <div className="mt-6 flex justify-end gap-2">
         <Button
           type="button"
