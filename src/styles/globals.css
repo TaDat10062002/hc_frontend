@@ -37,3 +37,8 @@ body:has(dialog[data-package-dialog][open], dialog[data-package-delete-dialog][o
 * {
   box-sizing: border-box;
 }
+
+@keyframes text-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
