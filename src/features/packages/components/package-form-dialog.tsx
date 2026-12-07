@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePermissionCatalog } from "../hooks/use-permission-catalog";
 import { toPackagePayload } from "../package-form";
-import { PermissionMatrix } from "./permission-matrix";
+import { PermissionMatrix } from "@/shared/components/permission-matrix/permission-matrix";
 import type { PackageDetail, PackageFormFields, PackagePayload } from "../types";
 
 const fieldClassName =

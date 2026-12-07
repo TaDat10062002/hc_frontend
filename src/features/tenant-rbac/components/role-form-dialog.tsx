@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { LoaderCircle, ShieldCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PermissionMatrix } from "@/features/packages/components/permission-matrix";
+import { PermissionMatrix } from "@/shared/components/permission-matrix/permission-matrix";
 import { ModalErrorToaster } from "@/shared/errors/modal-error-toaster";
 import { getErrorCode } from "@/shared/errors/get-error-code";
 import { toastApiError } from "@/shared/errors/toast-api-error";

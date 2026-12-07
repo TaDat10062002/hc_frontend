@@ -50,13 +50,7 @@ export interface PackagePayload {
   permissionCodes: string[];
 }
 
-export interface CatalogItem {
-  code: string;
-  name: string;
-  description: string;
-  groupCode: string;
-  displayOrder: number;
-}
+export type { CatalogItem } from "@/shared/components/permission-matrix/types";
 
 export interface PackageRow {
   code: string;
@@ -79,13 +73,3 @@ export interface PackageFormFields {
   permissionCodes: string[];
 }
 
-export interface PermissionItem {
-  code: string;
-  name: string;
-}
-
-export interface PermissionModule {
-  code: string;
-  name: string;
-  permissions: PermissionItem[];
-}

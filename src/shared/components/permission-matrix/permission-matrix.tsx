@@ -4,8 +4,8 @@ import { Switch } from "@/components/ui/switch";
 import {
   groupPermissionCatalog,
   togglePermissionCodes,
-} from "../permission-catalog";
-import type { CatalogItem } from "../types";
+} from "./permission-catalog";
+import type { CatalogItem } from "./types";
 
 interface PermissionMatrixProps {
   catalog: CatalogItem[] | null;
