@@ -3,6 +3,7 @@ import { TenantRbacErrorCode } from "./error-codes";
 export const TENANT_RBAC_ERROR_MESSAGES: Record<(typeof TenantRbacErrorCode)[keyof typeof TenantRbacErrorCode], string> = {
   [TenantRbacErrorCode.TENANT_NOT_FOUND]: "Tenant không còn tồn tại.",
   [TenantRbacErrorCode.ROLE_NOT_FOUND]: "Role không còn tồn tại.",
+  [TenantRbacErrorCode.PERMISSION_NOT_ASSIGNABLE]: "Không thể gán quyền về người dùng và vai trò cho role.",
   [TenantRbacErrorCode.PERMISSION_OUTSIDE_SNAPSHOT]: "Có quyền nằm ngoài phạm vi quyền của tenant.",
   [TenantRbacErrorCode.CONCURRENT_MODIFICATION]: "Dữ liệu vừa được thay đổi bởi thao tác khác. Vui lòng thử lại.",
   [TenantRbacErrorCode.ROLE_CODE_ALREADY_EXISTS]: "Code role đã tồn tại trong tenant.",
