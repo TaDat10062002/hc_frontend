@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/password-input";
 import {
   selectClassName,
-  statusLabels,
+  userStatusLabel,
   uuidPattern,
 } from "../user-utils";
 import type { UserFormDialogProps, UserFormFields } from "../types";
@@ -93,7 +93,7 @@ export function UserFormDialog({
         {user && (
           <div className="space-y-1 break-all rounded-lg bg-[#f5f9f6] p-3 text-xs text-[#587267]">
             <p>
-              ID: {user.id} · {statusLabels[user.status]}
+              ID: {user.id} · {userStatusLabel(user)}
             </p>
             <p>
               Tạo: {new Date(user.createdAt).toLocaleString("vi-VN")} · Cập

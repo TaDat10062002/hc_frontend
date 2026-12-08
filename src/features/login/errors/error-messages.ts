@@ -2,6 +2,8 @@ import { LoginErrorCode } from "./error-codes";
 
 export const LOGIN_ERROR_MESSAGES: Record<(typeof LoginErrorCode)[keyof typeof LoginErrorCode], string> = {
   [LoginErrorCode.INVALID_CREDENTIALS]: "Email hoặc mật khẩu không chính xác.",
+  [LoginErrorCode.TENANT_INACTIVE]:
+    "Tổ chức của bạn đang ngừng hoạt động. Vui lòng liên hệ quản trị viên hệ thống.",
   [LoginErrorCode.TENANT_LIMIT_EXCEEDED]:
     "Tổ chức của bạn đã vượt giới hạn người dùng của gói. Vui lòng liên hệ quản trị viên.",
   [LoginErrorCode.ACCOUNT_UNAVAILABLE]:

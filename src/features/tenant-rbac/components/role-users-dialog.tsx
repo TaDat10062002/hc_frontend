@@ -3,8 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { UserDialog } from "@/features/users/components/user-dialog";
-import type { UserStatus } from "@/features/users/types";
-import { selectClassName, statusLabels } from "@/features/users/user-utils";
+import type { UserStatusFilterValue } from "@/features/users/types";
+import { selectClassName, statusFilterLabels, userStatusLabel } from "@/features/users/user-utils";
 import { useRoleUsers } from "../hooks/use-role-users";
 import type { RoleUsersDialogProps } from "../types";
 
@@ -19,9 +19,9 @@ export function RoleUsersDialog({ tenantId, role, onClose }: RoleUsersDialogProp
     <UserDialog title={`User của role ${role.name} (${role.code})`} busy={busy} onClose={onClose}>
       <div className="flex flex-wrap gap-3">
         <Input aria-label="Tìm tên hoặc email" placeholder="Tìm tên hoặc email..." className="min-w-48 flex-1" disabled={busy} value={state.search} onChange={(event) => state.changeSearch(event.target.value)} />
-        <select aria-label="Trạng thái user" className={`${selectClassName} sm:w-48`} disabled={busy} value={state.status} onChange={(event) => state.changeStatus(event.target.value as UserStatus | "")}>
+        <select aria-label="Trạng thái user" className={`${selectClassName} sm:w-48`} disabled={busy} value={state.status} onChange={(event) => state.changeStatus(event.target.value as UserStatusFilterValue | "")}>
           <option value="">Chưa xóa</option>
-          {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          {Object.entries(statusFilterLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </div>
       {state.error && (
@@ -53,7 +53,7 @@ export function RoleUsersDialog({ tenantId, role, onClose }: RoleUsersDialogProp
                   </TableCell>
                   <TableCell>{user.name}</TableCell>
                   <TableCell>{user.email}</TableCell>
-                  <TableCell>{statusLabels[user.status]}</TableCell>
+                  <TableCell>{userStatusLabel(user)}</TableCell>
                   <TableCell>{user.role ?? "—"}</TableCell>
                 </TableRow>
               );

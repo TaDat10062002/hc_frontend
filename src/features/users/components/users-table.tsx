@@ -19,7 +19,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { statusLabels } from "../user-utils";
+import { isLockedUser, userStatusLabel } from "../user-utils";
 import type { UsersTableProps } from "../types";
 
 const headingClassName =
@@ -185,11 +185,11 @@ export function UsersTable({
                   </TableCell>
                   <TableCell>
                     <span
-                      className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${user.status === "ACTIVE" ? "bg-[#eaf5ee] text-[#176746]" : user.status === "DELETED" ? "bg-[#fff4f2] text-[#b42318]" : "bg-[#f1f2f1] text-[#52635a]"}`}
+                      className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${isLockedUser(user) ? "bg-[#fff7e6] text-[#92520a]" : user.status === "ACTIVE" ? "bg-[#eaf5ee] text-[#176746]" : user.status === "DELETED" ? "bg-[#fff4f2] text-[#b42318]" : "bg-[#f1f2f1] text-[#52635a]"}`}
                     >
-                      {user.status === "ACTIVE"
+                      {user.status === "ACTIVE" && !isLockedUser(user)
                         ? "Đang hoạt động"
-                        : statusLabels[user.status]}
+                        : userStatusLabel(user)}
                     </span>
                   </TableCell>
                   <TableCell
@@ -210,7 +210,7 @@ export function UsersTable({
                         <>
                           <Switch
                             checked={user.status === "ACTIVE"}
-                            disabled={disabled}
+                            disabled={disabled || user.tenantStatus === "EXCEEDED"}
                             onCheckedChange={() =>
                               onAction({ user, action: "status" })
                             }
@@ -219,7 +219,8 @@ export function UsersTable({
                                 ? "Ngừng hoạt động"
                                 : "Kích hoạt"
                             }
-                            className="disabled:opacity-100"
+                            title={user.tenantStatus === "EXCEEDED" ? "Tenant đang vượt giới hạn user" : undefined}
+                            className={user.tenantStatus === "EXCEEDED" ? undefined : "disabled:opacity-100"}
                           />
                           <Button
                             type="button"

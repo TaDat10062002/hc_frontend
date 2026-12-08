@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import type { Tenant } from "@/features/tenants/types";
+import type { Tenant, TenantStatus } from "@/features/tenants/types";
 
 export type UserStatus = "ACTIVE" | "INACTIVE" | "DELETED" | "RETAINED";
+// LOCKED chỉ dùng để lọc, không phải status của user.
+export type UserStatusFilterValue = UserStatus | "LOCKED";
 export interface User {
   id: string;
   name: string;
@@ -11,6 +13,7 @@ export interface User {
   role: string | null;
   role_id: string | null;
   status: UserStatus;
+  tenantStatus: TenantStatus | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -27,10 +30,10 @@ export interface ListUsersQuery {
   page: number;
   limit: number;
   search?: string;
-  status?: UserStatus;
+  status?: UserStatusFilterValue;
   tenant_id?: string;
 }
-export type UserFilters = Required<Omit<ListUsersQuery, "page" | "limit" | "status">> & { status: UserStatus | "" };
+export type UserFilters = Required<Omit<ListUsersQuery, "page" | "limit" | "status">> & { status: UserStatusFilterValue | "" };
 export interface CreateUserPayload {
   name: string;
   email: string;

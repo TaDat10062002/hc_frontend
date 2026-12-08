@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { usersService } from "@/features/users/services/users.service";
-import type { UserListResponse, UserStatus } from "@/features/users/types";
+import type { UserListResponse, UserStatusFilterValue } from "@/features/users/types";
 import { getErrorCode } from "@/shared/errors/get-error-code";
 import { getErrorMessage } from "@/shared/errors/messages-by-code";
 import { toastApiError } from "@/shared/errors/toast-api-error";
@@ -14,7 +14,7 @@ export function useRoleUsers(tenantId: string, roleId: string) {
   const busyRef = useRef(false);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<UserStatus | "">("");
+  const [status, setStatus] = useState<UserStatusFilterValue | "">("");
   const [page, setPage] = useState(1);
   const [reload, setReload] = useState(0);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -122,7 +122,7 @@ export function useRoleUsers(tenantId: string, roleId: string) {
       setSearchInput(value);
       setSelectedIds([]);
     },
-    changeStatus: (value: UserStatus | "") => {
+    changeStatus: (value: UserStatusFilterValue | "") => {
       setStatus(value);
       setPage(1);
       setSelectedIds([]);

@@ -5,6 +5,14 @@ import type { CreateUserPayload, UpdateUserPayload, User, UserFilters, UserFormF
 export const emptyFilters: UserFilters = { search: "", status: "", tenant_id: "" };
 export const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export const statusLabels = { ACTIVE: "Hoạt động", INACTIVE: "Ngừng hoạt động", DELETED: "Đã xóa", RETAINED: "Được giữ lại" };
+export const statusFilterLabels = { ...statusLabels, LOCKED: "Tạm khóa" };
+// Tenant vượt giới hạn: user ACTIVE không đăng nhập được, trừ ADMIN.
+export function isLockedUser(user: User) {
+  return user.tenantStatus === "EXCEEDED" && user.status === "ACTIVE" && user.role !== "ADMIN";
+}
+export function userStatusLabel(user: User) {
+  return isLockedUser(user) ? "Tạm khóa" : statusLabels[user.status];
+}
 
 export const selectClassName = "h-10 w-full min-w-0 rounded-md border border-[#dfe9e2] bg-white px-3 text-sm text-[#173c32] focus-visible:outline-2 focus-visible:outline-[#217a58] disabled:opacity-60";
 export function userError(cause: unknown) {

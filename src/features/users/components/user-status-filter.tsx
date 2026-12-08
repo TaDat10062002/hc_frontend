@@ -1,5 +1,5 @@
 import { StatusFilter } from "@/components/status-filter";
-import { statusLabels } from "../user-utils";
+import { statusFilterLabels } from "../user-utils";
 import type { UserFilters } from "../types";
 
 interface UserStatusFilterProps {
@@ -12,11 +12,11 @@ export function UserStatusFilter({ value, onChange }: UserStatusFilterProps) {
     <StatusFilter
       id="users-status"
       value={value}
-      label={value ? `Trạng thái: ${statusLabels[value]}` : "Trạng thái"}
-      options={(["", "ACTIVE", "INACTIVE", "RETAINED", "DELETED"] as const).map(
+      label={value ? `Trạng thái: ${statusFilterLabels[value]}` : "Trạng thái"}
+      options={(["", "ACTIVE", "LOCKED", "INACTIVE", "RETAINED", "DELETED"] as const).map(
         (option) => ({
           value: option,
-          label: option ? statusLabels[option] : "Mặc định",
+          label: option ? statusFilterLabels[option] : "Mặc định",
         }),
       )}
       onSelect={onChange}

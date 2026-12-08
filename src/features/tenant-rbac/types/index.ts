@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import type { CatalogItem } from "@/features/packages/types";
-import type { User, UserPagination, UserStatus } from "@/features/users/types";
+import type { User, UserPagination, UserStatusFilterValue } from "@/features/users/types";
 
 export interface ApiResponse<T> { success: true; data: T; message: string }
 export interface Role {
@@ -89,7 +89,7 @@ export interface DeleteRolesDialogProps {
 export interface RoleUsersDialogProps { tenantId: string; role: Role; onClose: () => void }
 export interface RoleUsersState {
   search: string;
-  status: UserStatus | "";
+  status: UserStatusFilterValue | "";
   users: User[];
   pagination: UserPagination | null;
   loading: boolean;
