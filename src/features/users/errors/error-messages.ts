@@ -19,4 +19,6 @@ export const USER_ERROR_MESSAGES: Record<(typeof UserErrorCode)[keyof typeof Use
   [UserErrorCode.EMAIL_ALREADY_EXISTS]: "Email người dùng đã được sử dụng.",
   [UserErrorCode.INVALID_DATE]: "Ngày được chọn không hợp lệ.",
   [UserErrorCode.INVALID_DATE_RANGE]: "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.",
+  [UserErrorCode.TENANT_NOT_EXCEEDED]: "Tenant không vượt giới hạn người dùng.",
+  [UserErrorCode.RETAINED_LIMIT_EXCEEDED]: "Số người dùng được chọn vượt giới hạn của gói.",
 };

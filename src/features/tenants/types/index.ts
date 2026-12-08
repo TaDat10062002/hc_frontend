@@ -1,4 +1,4 @@
-export type TenantStatus = "ACTIVE" | "INACTIVE" | "DELETED";
+export type TenantStatus = "ACTIVE" | "INACTIVE" | "DELETED" | "EXCEEDED";
 export type TenantStatusFilter = TenantStatus | null;
 
 export interface Tenant {

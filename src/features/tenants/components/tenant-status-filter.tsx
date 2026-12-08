@@ -10,6 +10,7 @@ const statusLabels = {
   ACTIVE: "Đang hoạt động",
   INACTIVE: "Ngừng hoạt động",
   DELETED: "Đã xóa",
+  EXCEEDED: "Vượt giới hạn user",
 };
 
 export function TenantStatusFilter({ value, onChange }: Props) {
@@ -17,7 +18,7 @@ export function TenantStatusFilter({ value, onChange }: Props) {
     <StatusFilter
       value={value ?? ""}
       label={value ? `Trạng thái: ${statusLabels[value]}` : "Trạng thái"}
-      options={(["", "ACTIVE", "INACTIVE", "DELETED"] as const).map(
+      options={(["", "ACTIVE", "INACTIVE", "EXCEEDED", "DELETED"] as const).map(
         (option) => ({
           value: option,
           label: option ? statusLabels[option] : "Mặc định",

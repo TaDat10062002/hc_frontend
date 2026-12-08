@@ -6,7 +6,6 @@ export const TENANT_REGISTRATION_ERROR_MESSAGES: Record<(typeof TenantRegistrati
   [TenantRegistrationErrorCode.UPGRADE_DATES_REQUIRED]: "Vui lòng chọn ngày bắt đầu và ngày kết thúc khi nâng cấp gói.",
   [TenantRegistrationErrorCode.PACKAGE_DATES_REQUIRED]: "Gói này yêu cầu ngày bắt đầu và ngày kết thúc.",
   [TenantRegistrationErrorCode.PACKAGE_NOT_FOUND]: "Gói được chọn không còn tồn tại.",
-  [TenantRegistrationErrorCode.DOWNGRADE_USER_LIMIT]: "Số người dùng hiện tại vượt giới hạn của gói đích.",
   [TenantRegistrationErrorCode.INVALID_DATES]: "Khoảng thời gian đăng ký không hợp lệ.",
   [TenantRegistrationErrorCode.ALREADY_EXISTS]: "Tenant đã có đăng ký gói.",
   [TenantRegistrationErrorCode.TENANT_OR_PACKAGE_NOT_FOUND]: "Tenant hoặc gói được chọn không còn tồn tại.",

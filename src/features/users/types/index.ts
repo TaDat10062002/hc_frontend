@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Tenant } from "@/features/tenants/types";
 
-export type UserStatus = "ACTIVE" | "INACTIVE" | "DELETED";
+export type UserStatus = "ACTIVE" | "INACTIVE" | "DELETED" | "RETAINED";
 export interface User {
   id: string;
   name: string;

@@ -44,6 +44,7 @@ const labels = {
   ACTIVE: "Đang hoạt động",
   INACTIVE: "Ngừng hoạt động",
   DELETED: "Đã xóa",
+  EXCEEDED: "Vượt giới hạn user",
 };
 
 function formatDate(value: string) {
@@ -224,7 +225,7 @@ export function TenantsTable({
                   </TableCell>
                   <TableCell>
                     <span
-                      className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${tenant.status === "ACTIVE" ? "bg-[#eaf5ee] text-[#176746]" : tenant.status === "DELETED" ? "bg-[#fff4f2] text-[#b42318]" : "bg-[#f1f2f1] text-[#52635a]"}`}
+                      className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${tenant.status === "ACTIVE" ? "bg-[#eaf5ee] text-[#176746]" : tenant.status === "DELETED" ? "bg-[#fff4f2] text-[#b42318]" : tenant.status === "EXCEEDED" ? "bg-[#fff7e6] text-[#92520a]" : "bg-[#f1f2f1] text-[#52635a]"}`}
                     >
                       {labels[tenant.status]}
                     </span>

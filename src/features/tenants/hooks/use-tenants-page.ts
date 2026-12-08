@@ -118,11 +118,13 @@ export function useTenantsPage() {
     setChangingStatusId(item.id);
     updateDisplayedStatus(item.id, nextStatus);
     try {
-      await tenantsService.updateStatus(item.id, nextStatus);
+      const updated = await tenantsService.updateStatus(item.id, nextStatus);
       setSelectedIds((current) => current.filter((id) => id !== item.id));
       retry();
       toast.success(
-        nextStatus === "ACTIVE"
+        updated.status === "EXCEEDED"
+          ? "Tenant vẫn vượt giới hạn người dùng của gói."
+          : nextStatus === "ACTIVE"
           ? "Đã kích hoạt tenant."
           : "Đã ngừng hoạt động tenant.",
       );

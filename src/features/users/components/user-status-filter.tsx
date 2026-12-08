@@ -13,7 +13,7 @@ export function UserStatusFilter({ value, onChange }: UserStatusFilterProps) {
       id="users-status"
       value={value}
       label={value ? `Trạng thái: ${statusLabels[value]}` : "Trạng thái"}
-      options={(["", "ACTIVE", "INACTIVE", "DELETED"] as const).map(
+      options={(["", "ACTIVE", "INACTIVE", "RETAINED", "DELETED"] as const).map(
         (option) => ({
           value: option,
           label: option ? statusLabels[option] : "Mặc định",
