@@ -43,17 +43,19 @@ export function ActivateRegistrationDialog({
     if (requestRef.current) return;
     let payload: ActivateRegistrationPayload = {};
     if (requiresDates) {
-      const start = new Date(`${startedAt}T00:00:00`);
-      const end = new Date(`${endedAt}T00:00:00`);
+      // Gắn giờ lúc bấm xác nhận vào cả hai ngày được chọn.
+      const time = new Date().toTimeString().slice(0, 8);
+      const start = new Date(`${startedAt}T${time}`);
+      const end = new Date(`${endedAt}T${time}`);
       if (
         !startedAt ||
         !endedAt ||
         Number.isNaN(start.getTime()) ||
         Number.isNaN(end.getTime()) ||
-        start > end
+        start >= end
       ) {
         setError(
-          "Vui lòng chọn hai ngày hợp lệ. Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.",
+          "Vui lòng chọn hai ngày hợp lệ. Ngày kết thúc phải sau ngày bắt đầu.",
         );
         return;
       }
@@ -339,8 +341,8 @@ export function ActivateRegistrationDialog({
                 />
               </div>
               <p className="text-xs text-[#587267]">
-                Chỉ chọn ngày. Giờ và phút mặc định là 00:00 theo múi giờ trên
-                thiết bị.
+                Chỉ chọn ngày. Giờ được lấy tại lúc bạn bấm Kích hoạt, theo
+                múi giờ trên thiết bị.
               </p>
             </>
           )}

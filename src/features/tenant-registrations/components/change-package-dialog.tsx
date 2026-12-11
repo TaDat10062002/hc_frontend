@@ -35,17 +35,19 @@ export function ChangePackageDialog({
       onConfirm();
       return;
     }
-    const start = new Date(`${startedAt}T00:00:00`);
-    const end = new Date(`${endedAt}T00:00:00`);
+    // Gắn giờ lúc bấm xác nhận vào cả hai ngày được chọn.
+    const time = new Date().toTimeString().slice(0, 8);
+    const start = new Date(`${startedAt}T${time}`);
+    const end = new Date(`${endedAt}T${time}`);
     if (
       !startedAt ||
       !endedAt ||
       !Number.isFinite(start.getTime()) ||
       !Number.isFinite(end.getTime()) ||
-      start > end
+      start >= end
     ) {
       setError(
-        "Vui lòng chọn đủ hai ngày hợp lệ. Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.",
+        "Vui lòng chọn đủ hai ngày hợp lệ. Ngày kết thúc phải sau ngày bắt đầu.",
       );
       return;
     }
@@ -131,8 +133,8 @@ export function ChangePackageDialog({
               id="upgrade-period-hint"
               className="text-xs leading-5 text-[#587267]"
             >
-              Chọn thời hạn sử dụng gói Pro. Giờ mặc định là 00:00 theo múi giờ
-              trên thiết bị.
+              Chọn thời hạn sử dụng gói Pro. Giờ được lấy tại lúc bạn xác nhận,
+              theo múi giờ trên thiết bị.
             </p>
             {error && (
               <p
