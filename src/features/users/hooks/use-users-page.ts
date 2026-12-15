@@ -23,6 +23,7 @@ export function useUsersPage() {
   const [filters, setFilters] = useState<UserFilters>({ ...emptyFilters });
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(5);
   const [form, setForm] = useState<{ user: User | null } | null>(null);
   const [action, setAction] = useState<UserActionTarget | null>(null);
   const [passwordUser, setPasswordUser] = useState<User | null>(null);
@@ -36,7 +37,7 @@ export function useUsersPage() {
   const valid = Object.keys(errors).length === 0;
   const query: ListUsersQuery = {
     page,
-    limit: 5,
+    items_per_page: itemsPerPage,
     ...(search ? { search } : {}),
     ...(filters.status ? { status: filters.status } : {}),
     ...(filters.tenant_id ? { tenant_id: filters.tenant_id } : {}),
@@ -74,6 +75,10 @@ export function useUsersPage() {
   function changePage(next: number) {
     setSelectedIds([]);
     setPage(next);
+  }
+  function changeItemsPerPage(value: number) {
+    setItemsPerPage(value);
+    changePage(1);
   }
   function openBulkDelete() {
     if (disabled) return;
@@ -246,6 +251,8 @@ export function useUsersPage() {
     page,
     setPage,
     changePage,
+    itemsPerPage,
+    changeItemsPerPage,
     selectedIds,
     toggleSelection,
     bulkTargets,

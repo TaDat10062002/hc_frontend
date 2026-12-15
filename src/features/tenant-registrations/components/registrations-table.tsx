@@ -5,6 +5,7 @@ import {
   Pagination, PaginationContent, PaginationItem, PaginationLink,
   PaginationNext, PaginationPrevious,
 } from "@/components/ui/pagination";
+import { ItemsPerPageSelect } from "@/components/items-per-page-select";
 import {
   Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
@@ -22,6 +23,8 @@ interface Props {
   loadingDetailId: string | null;
   onToggleSelection: (ids: string[], checked: boolean) => void;
   onPageChange: (page: number) => void;
+  itemsPerPage: number;
+  onItemsPerPageChange: (value: number) => void;
   onView: (registration: TenantRegistration) => void;
   onActivate: (registration: TenantRegistration) => void;
 }
@@ -31,7 +34,7 @@ function formatDate(value: string) {
   return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("vi-VN");
 }
 
-export function RegistrationsTable({ rows, pagination, loading, refreshing, hasError, selectedIds, loadingDetailId, onToggleSelection, onPageChange, onView, onActivate, changingPackageId, onChangePackage }: Props) {
+export function RegistrationsTable({ rows, pagination, loading, refreshing, hasError, selectedIds, loadingDetailId, onToggleSelection, onPageChange, itemsPerPage, onItemsPerPageChange, onView, onActivate, changingPackageId, onChangePackage }: Props) {
   const busy = loading;
   const selectableIds = rows.filter((item) => item.status === "PENDING").map((item) => item.id);
   const selectedVisibleCount = selectableIds.filter((id) => selectedIds.includes(id)).length;
@@ -127,7 +130,10 @@ export function RegistrationsTable({ rows, pagination, loading, refreshing, hasE
         </Table>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-        <p className="text-sm text-[#587267]" aria-live="polite">{refreshing ? "Đang cập nhật danh sách..." : pagination && !hasError ? `Hiển thị ${rows.length}/${pagination.total} đăng ký` : ""}</p>
+        <div className="flex flex-wrap items-center gap-4">
+          <ItemsPerPageSelect value={itemsPerPage} disabled={busy} onChange={onItemsPerPageChange} />
+          <p className="text-sm text-[#587267]" aria-live="polite">{refreshing ? "Đang cập nhật danh sách..." : pagination && !hasError ? `Hiển thị ${rows.length}/${pagination.total} đăng ký` : ""}</p>
+        </div>
         {pagination && pagination.totalPages > 0 && !hasError && <Pagination className="ml-auto mr-0 w-auto justify-end"><PaginationContent>
           <PaginationItem><PaginationPrevious href="#" aria-disabled={!pagination.hasPrevious || busy} tabIndex={pagination.hasPrevious && !busy ? 0 : -1} className={!pagination.hasPrevious || busy ? "pointer-events-none opacity-40" : undefined} onClick={(event) => changePage(event, pagination.page - 1)} /></PaginationItem>
           {pages.map((page) => <PaginationItem key={page}><PaginationLink href="#" isActive={page === pagination.page} onClick={(event) => changePage(event, page)}>{page}</PaginationLink></PaginationItem>)}

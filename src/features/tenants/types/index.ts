@@ -27,7 +27,7 @@ export interface TenantListResponse {
 
 export interface ListTenantsQuery {
   page: number;
-  limit: number;
+  items_per_page?: number;
   status?: TenantStatus;
   search?: string;
 }

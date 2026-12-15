@@ -79,6 +79,7 @@ export function ActivateRegistrationDialog({
     }
   }
 
+  console.log("asxaxaxaxas");
   return (
     <dialog
       ref={dialogRef}
@@ -341,8 +342,8 @@ export function ActivateRegistrationDialog({
                 />
               </div>
               <p className="text-xs text-[#587267]">
-                Chỉ chọn ngày. Giờ được lấy tại lúc bạn bấm Kích hoạt, theo
-                múi giờ trên thiết bị.
+                Chỉ chọn ngày. Giờ được lấy tại lúc bạn bấm Kích hoạt, theo múi
+                giờ trên thiết bị.
               </p>
             </>
           )}

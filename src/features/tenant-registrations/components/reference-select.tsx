@@ -55,7 +55,7 @@ export function ReferenceSelect({
           kind === "tenant"
             ? (
                 await tenantsService.list(
-                  { page: 1, limit: 100, status: "ACTIVE" },
+                  { page: 1, items_per_page: 100, status: "ACTIVE" },
                   controller.signal,
                 )
               ).items.map((item) => ({
@@ -64,7 +64,7 @@ export function ReferenceSelect({
               }))
             : (
                 await packagesService.list(
-                  { page: 1, limit: 100, status: "ACTIVE" },
+                  { page: 1, items_per_page: 100, status: "ACTIVE" },
                   controller.signal,
                 )
               ).items.map((item) => ({

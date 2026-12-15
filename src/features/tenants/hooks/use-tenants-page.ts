@@ -22,6 +22,7 @@ export function useTenantsPage() {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(5);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [editingTenant, setEditingTenant] = useState<Tenant | null>(null);
   const [loadingDetailId, setLoadingDetailId] = useState<string | null>(null);
@@ -30,7 +31,7 @@ export function useTenantsPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const { data, displayData, loading, error, retry, updateDisplayedStatus } =
-    useTenantsList({ page, limit: 5, status, search });
+    useTenantsList({ page, limit: itemsPerPage, status, search });
 
   const selectedTenants = (data?.items ?? []).filter(
     (item) => item.status !== "DELETED" && selectedIds.includes(item.id),
@@ -210,6 +211,11 @@ export function useTenantsPage() {
     setSelectedIds([]);
   }
 
+  function changeItemsPerPage(value: number) {
+    setItemsPerPage(value);
+    changePage(1);
+  }
+
   function toggleSelection(ids: string[], checked: boolean) {
     setSelectedIds((current) => {
       const next = new Set(current);
@@ -242,6 +248,8 @@ export function useTenantsPage() {
       selectedIds,
       onToggleSelection: toggleSelection,
       onPageChange: changePage,
+      itemsPerPage,
+      onItemsPerPageChange: changeItemsPerPage,
       onEdit: (item: Tenant) => void openEdit(item),
       loadingDetailId,
       onChangeStatus: (item: Tenant) => void updateTenantStatus(item),

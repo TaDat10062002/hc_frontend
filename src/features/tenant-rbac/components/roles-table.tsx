@@ -2,13 +2,14 @@ import type { MouseEvent } from "react";
 import { Eye, LoaderCircle, Trash2, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
+import { ItemsPerPageSelect } from "@/components/items-per-page-select";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { RolesTableProps } from "../types";
 
 const headingClassName = "whitespace-nowrap text-xs font-bold uppercase tracking-[0.08em] text-[#344c40]";
 const formatDate = (value: string) => new Date(value).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
 
-export function RolesTable({ hasTenant, rows, pagination, loading, hasError, selectedIds, loadingDetailId, onToggleSelection, onPageChange, onEdit, onManageUsers, onDelete }: RolesTableProps) {
+export function RolesTable({ hasTenant, rows, pagination, loading, hasError, selectedIds, loadingDetailId, onToggleSelection, onPageChange, itemsPerPage, onItemsPerPageChange, onEdit, onManageUsers, onDelete }: RolesTableProps) {
   const ids = rows.map((role) => role.id);
   const selectedCount = ids.filter((id) => selectedIds.includes(id)).length;
   const pageStart = pagination ? Math.min(Math.max(1, pagination.page - 2), Math.max(1, pagination.totalPages - 4)) : 1;
@@ -75,7 +76,10 @@ export function RolesTable({ hasTenant, rows, pagination, loading, hasError, sel
         </Table>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
-        <p className="min-h-5 text-sm text-[#587267]">{pagination && !loading ? `Hiển thị ${rows.length}/${pagination.total} role` : null}</p>
+        <div className="flex flex-wrap items-center gap-4">
+          <ItemsPerPageSelect value={itemsPerPage} disabled={!hasTenant} onChange={onItemsPerPageChange} />
+          <p className="min-h-5 text-sm text-[#587267]">{pagination && !loading ? `Hiển thị ${rows.length}/${pagination.total} role` : null}</p>
+        </div>
         {pagination && !loading && (
           <Pagination className="ml-auto mr-0 w-auto justify-end">
             <PaginationContent>

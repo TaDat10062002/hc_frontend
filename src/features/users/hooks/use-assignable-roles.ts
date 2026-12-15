@@ -23,7 +23,7 @@ export function useAssignableRoles(tenantId: string) {
         do {
           const page = await tenantRbacService.listCursor(
             tenantId,
-            { limit: 100, ...(cursor ? { cursor } : {}) },
+            { items_per_page: 100, ...(cursor ? { cursor } : {}) },
             controller.signal,
           );
           items.push(...page.items);

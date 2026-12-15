@@ -44,7 +44,7 @@ export function usePackagesList({
         const result = await packagesService.list(
           {
             page,
-            limit,
+            items_per_page: limit,
             ...(status ? { status } : {}),
             ...(search ? { search } : {}),
           },

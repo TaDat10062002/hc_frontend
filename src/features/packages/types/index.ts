@@ -37,7 +37,7 @@ export interface PackageListResponse {
 
 export interface ListPackagesQuery {
   page?: number;
-  limit?: number;
+  items_per_page?: number;
   status?: PackageStatus;
   search?: string;
 }

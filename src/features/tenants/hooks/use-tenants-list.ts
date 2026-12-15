@@ -44,7 +44,7 @@ export function useTenantsList({
         const data = await tenantsService.list(
           {
             page,
-            limit,
+            items_per_page: limit,
             ...(status ? { status } : {}),
             ...(search ? { search } : {}),
           },

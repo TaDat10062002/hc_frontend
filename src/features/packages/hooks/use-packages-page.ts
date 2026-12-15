@@ -24,6 +24,7 @@ export function usePackagesPage() {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(5);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [editingPackage, setEditingPackage] = useState<PackageDetail | null>(
     null,
@@ -35,7 +36,7 @@ export function usePackagesPage() {
   const { data, displayData, loading, error, retry, updateDisplayedStatus } =
     usePackagesList({
       page,
-      limit: 5,
+      limit: itemsPerPage,
       status,
       search,
     });
@@ -210,6 +211,11 @@ export function usePackagesPage() {
     setSelectedIds([]);
   }
 
+  function changeItemsPerPage(value: number) {
+    setItemsPerPage(value);
+    changePage(1);
+  }
+
   // Bật hoặc tắt lựa chọn cho các ID trên bảng.
   function toggleSelection(ids: string[], checked: boolean) {
     setSelectedIds((current) => {
@@ -243,6 +249,8 @@ export function usePackagesPage() {
       selectedIds,
       onToggleSelection: toggleSelection,
       onPageChange: changePage,
+      itemsPerPage,
+      onItemsPerPageChange: changeItemsPerPage,
       onEdit: (item: PackageSummary) => void openEdit(item),
       loadingDetailId,
       onChangeStatus: (item: PackageSummary) => void updatePackageStatus(item),

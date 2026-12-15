@@ -19,6 +19,7 @@ export function useRegistrationsPage() {
   const [packageTarget, setPackageTarget] = useState<TenantRegistration | null>(null);
   const [changingPackageId, setChangingPackageId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(5);
   const [status, setStatus] = useState<RegistrationStatus | null>(null);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -33,7 +34,7 @@ export function useRegistrationsPage() {
   const [activationTarget, setActivationTarget] =
     useState<TenantRegistration | null>(null);
   const { data, displayData, loading, refreshing, error, retry } =
-    useRegistrationsList({ page, limit: 5, search, status });
+    useRegistrationsList({ page, limit: itemsPerPage, search, status });
   const selectedRegistrations = (data?.items ?? []).filter(
     (item) => item.status === "PENDING" && selectedIds.includes(item.id),
   );
@@ -213,6 +214,12 @@ export function useRegistrationsPage() {
         }),
       onPageChange: (nextPage: number) => {
         setPage(nextPage);
+        setSelectedIds([]);
+      },
+      itemsPerPage,
+      onItemsPerPageChange: (value: number) => {
+        setItemsPerPage(value);
+        setPage(1);
         setSelectedIds([]);
       },
       onView: (item: TenantRegistration) => void openDetail(item),

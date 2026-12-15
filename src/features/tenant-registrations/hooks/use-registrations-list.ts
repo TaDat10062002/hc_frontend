@@ -29,7 +29,7 @@ export function useRegistrationsList({ page, limit, search, status }: Options) {
         const data = await tenantRegistrationsService.list(
           {
             page,
-            limit,
+            items_per_page: limit,
             ...(search ? { search } : {}),
             ...(status ? { status } : {}),
           },

@@ -28,12 +28,14 @@ export interface UserPagination {
 export interface UserListResponse { items: User[]; pagination: UserPagination }
 export interface ListUsersQuery {
   page: number;
-  limit: number;
+  items_per_page?: number;
   search?: string;
   status?: UserStatusFilterValue;
   tenant_id?: string;
+  role_id?: string;
+  exclude_role_id?: string;
 }
-export type UserFilters = Required<Omit<ListUsersQuery, "page" | "limit" | "status">> & { status: UserStatusFilterValue | "" };
+export type UserFilters = Required<Pick<ListUsersQuery, "search" | "tenant_id">> & { status: UserStatusFilterValue | "" };
 export interface CreateUserPayload {
   name: string;
   email: string;
@@ -99,6 +101,8 @@ export interface UsersTableProps {
   tenantLabels: Record<string, string>;
   disabled: boolean;
   onPage: (page: number) => void;
+  itemsPerPage: number;
+  onItemsPerPageChange: (value: number) => void;
   onDetail: (user: User) => void;
   onAction: (target: UserActionTarget) => void;
   onPassword: (user: User) => void;

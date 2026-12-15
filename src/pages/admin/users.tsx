@@ -70,6 +70,8 @@ export function UsersPage() {
           selectedIds={page.selectedIds}
           onToggleSelection={page.toggleSelection}
           onPage={page.changePage}
+          itemsPerPage={page.itemsPerPage}
+          onItemsPerPageChange={page.changeItemsPerPage}
           onDetail={(user) => void page.openDetail(user)}
           onAction={page.openAction}
           onPassword={page.openPassword}

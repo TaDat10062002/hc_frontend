@@ -171,7 +171,7 @@ try {
   await waitFor("!document.getElementById('users-filter-dialog').open");
   assert.ok(await evaluate("document.activeElement.textContent.includes('Bộ lọc nâng cao')"));
   assert.ok(await evaluate("document.querySelector('h1#users-title')?.textContent.includes('Quản lý user')"));
-  assert.deepEqual(requests.find((r) => r.path === "/users").query, { page: "1", limit: "5" });
+  assert.deepEqual(requests.find((r) => r.path === "/users").query, { page: "1", items_per_page: "5" });
   assert.equal(await evaluate("document.querySelectorAll('table th').length"), 7);
   const headerStyleExpression = (index) => `(() => { const s = getComputedStyle(document.querySelectorAll('table th')[${index}]); const row = getComputedStyle(document.querySelector('table thead tr')); const head = getComputedStyle(document.querySelector('table thead')); return { fontSize: s.fontSize, fontWeight: s.fontWeight, textTransform: s.textTransform, letterSpacing: s.letterSpacing, color: s.color, height: s.height, padding: s.padding, alignment: s.textAlign, background: head.backgroundColor, border: row.borderBottom }; })()`;
   const userHeaderStyle = await evaluate(headerStyleExpression(1));
@@ -307,5 +307,5 @@ try {
   await click("Xóa bộ lọc"); await loaded();
   await input("users-tenant-id", tenant(101).id); await input("users-status", "ACTIVE"); await input("users-search", "User M?i"); await pause(600); await loaded();
   const query = requests.filter((r) => r.path === "/users" && r.method === "GET").at(-1).query;
-  assert.deepEqual(query, { page: "1", limit: "5", search: "User M?i", status: "ACTIVE", tenant_id: tenant(101).id });
+  assert.deepEqual(query, { page: "1", items_per_page: "5", search: "User M?i", status: "ACTIVE", tenant_id: tenant(101).id });
 

@@ -13,7 +13,7 @@ export interface Role {
   updatedAt: string;
 }
 export type AssignableRole = Omit<Role, "tenant_id"> & { tenant_id: string | null };
-export interface ListRolesCursorQuery { limit: number; cursor?: string }
+export interface ListRolesCursorQuery { items_per_page: number; cursor?: string }
 export interface RoleCursorResponse { items: AssignableRole[]; nextCursor: string | null; hasMore: boolean }
 export interface RoleDetail extends Role {
   permissionCodes: string[];
@@ -28,7 +28,7 @@ export interface RolePagination {
   hasNext: boolean;
 }
 export interface RoleListResponse { items: Role[]; pagination: RolePagination }
-export interface ListRolesQuery { page: number; limit: number; search?: string }
+export interface ListRolesQuery { page: number; items_per_page?: number; search?: string }
 export interface CreateRolePayload {
   code: string;
   name: string;
@@ -62,6 +62,8 @@ export interface RolesTableProps {
   loadingDetailId: string | null;
   onToggleSelection: (ids: string[], checked: boolean) => void;
   onPageChange: (page: number) => void;
+  itemsPerPage: number;
+  onItemsPerPageChange: (value: number) => void;
   onEdit: (role: Role) => void;
   onManageUsers: (role: Role) => void;
   onDelete: (role: Role) => void;
@@ -87,7 +89,9 @@ export interface DeleteRolesDialogProps {
   onClose: () => void;
 }
 export interface RoleUsersDialogProps { tenantId: string; role: Role; onClose: () => void }
+export type RoleUsersTab = "assigned" | "unassigned";
 export interface RoleUsersState {
+  tab: RoleUsersTab;
   search: string;
   status: UserStatusFilterValue | "";
   users: User[];

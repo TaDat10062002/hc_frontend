@@ -21,6 +21,7 @@ export function useRolesPage() {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(5);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [form, setForm] = useState<{ role: RoleDetail | null } | null>(null);
   const [usersRole, setUsersRole] = useState<Role | null>(null);
@@ -31,6 +32,7 @@ export function useRolesPage() {
     tenantId,
     page,
     search,
+    itemsPerPage,
   );
 
   useEffect(() => {
@@ -171,6 +173,12 @@ export function useRolesPage() {
         ),
       onPageChange: (next: number) => {
         setPage(next);
+        setSelectedIds([]);
+      },
+      itemsPerPage,
+      onItemsPerPageChange: (value: number) => {
+        setItemsPerPage(value);
+        setPage(1);
         setSelectedIds([]);
       },
       onEdit: (role: Role) => void openEdit(role),

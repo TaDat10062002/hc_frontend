@@ -9,6 +9,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { ItemsPerPageSelect } from "@/components/items-per-page-select";
 import {
   Table,
   TableBody,
@@ -32,6 +33,8 @@ interface PackagesTableProps {
   selectedIds: string[];
   onToggleSelection: (ids: string[], checked: boolean) => void;
   onPageChange: (page: number) => void;
+  itemsPerPage: number;
+  onItemsPerPageChange: (value: number) => void;
   onEdit: (item: PackageSummary) => void;
   loadingDetailId: string | null;
   onChangeStatus: (item: PackageSummary) => void;
@@ -56,6 +59,8 @@ export function PackagesTable({
   selectedIds,
   onToggleSelection,
   onPageChange,
+  itemsPerPage,
+  onItemsPerPageChange,
   onEdit,
   loadingDetailId,
   onChangeStatus,
@@ -266,11 +271,14 @@ export function PackagesTable({
         </TableBody>
       </Table>
       <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
-        <p className="min-h-5 text-sm text-[#587267]">
-          {pagination && !loading && !hasError
-            ? `Hiển thị ${rows.length}/${pagination.total} gói`
-            : null}
-        </p>
+        <div className="flex flex-wrap items-center gap-4">
+          <ItemsPerPageSelect value={itemsPerPage} onChange={onItemsPerPageChange} />
+          <p className="min-h-5 text-sm text-[#587267]">
+            {pagination && !loading && !hasError
+              ? `Hiển thị ${rows.length}/${pagination.total} gói`
+              : null}
+          </p>
+        </div>
         {pagination && !loading && !hasError && (
           <Pagination className="ml-auto mr-0 w-auto justify-end">
             <PaginationContent>

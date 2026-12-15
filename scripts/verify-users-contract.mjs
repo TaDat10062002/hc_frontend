@@ -18,7 +18,7 @@ function load(file, imports) {
 const { usersService: users } = load("services/users.service.ts", { "@/lib/api": { api } });
 const { activeTenantsService: tenants } = load("services/active-tenants.service.ts", { "@/lib/api": { api } });
 const signal = new AbortController().signal;
-const query = { page: 1, limit: 5, status: "INACTIVE", search: "an", tenant_id: "tenant" };
+const query = { page: 1, items_per_page: 5, status: "INACTIVE", search: "an", tenant_id: "tenant" };
 const create = { name: "An", email: "an@example.com", password: " ".repeat(10), tenant_id: "tenant", role: "EDITOR" };
 const patch = { name: "Bình", avatar_url: null };
 for (const response of [await users.list(query, signal), await users.findOne("a/b", signal), await users.create(create), await users.setStatus("a/b", "INACTIVE"), await users.bulkDelete(["user-one", "user-two"]), await users.bulkRestore(["user-one", "user-two"]), await users.password("a/b", " ".repeat(10)), await tenants.list("opaque+/=", signal)]) assert.equal(response, sentinel);
@@ -34,7 +34,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(calls[5].args[1])), { ids: ["user-one
 assert.equal(users.delete, undefined);
 assert.equal(users.restore, undefined);
 assert.equal(calls[6].args[1].newPassword.length, 10);
-assert.equal(calls[7].args[1].params.limit, 100);
+assert.equal(calls[7].args[1].params.items_per_page, 100);
 assert.equal(calls[7].args[1].params.cursor, "opaque+/=");
 assert.equal(calls[7].args[1].signal, signal);
 assert.equal(await users.bulkDelete(["user-one", "user-two"]), sentinel);

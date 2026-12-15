@@ -6,20 +6,22 @@ import { getErrorCode } from "@/shared/errors/get-error-code";
 import { getErrorMessage } from "@/shared/errors/messages-by-code";
 import { toastApiError } from "@/shared/errors/toast-api-error";
 import { tenantRbacService } from "../services/tenant-rbac.service";
-import type { RoleUsersState } from "../types";
+import type { RoleUsersState, RoleUsersTab } from "../types";
 
 const MAX_SELECTED = 100;
 
 export function useRoleUsers(tenantId: string, roleId: string) {
   const busyRef = useRef(false);
+  const [tab, setTab] = useState<RoleUsersTab>("assigned");
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<UserStatusFilterValue | "">("");
   const [page, setPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(MAX_SELECTED);
   const [reload, setReload] = useState(0);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [busy, setBusy] = useState<RoleUsersState["busy"]>(null);
-  const queryKey = JSON.stringify([page, search, status, reload]);
+  const queryKey = JSON.stringify([tab, page, search, status, itemsPerPage, reload]);
   const [result, setResult] = useState<{
     key: string;
     data: UserListResponse | null;
@@ -44,9 +46,12 @@ export function useRoleUsers(tenantId: string, roleId: string) {
           {
             tenant_id: tenantId,
             page,
-            limit: 5,
+            items_per_page: itemsPerPage,
             ...(search ? { search } : {}),
-            ...(status ? { status } : {}),
+            // Tab unassigned chỉ lấy user đang hoạt động.
+            ...(tab === "assigned"
+              ? { role_id: roleId, ...(status ? { status } : {}) }
+              : { exclude_role_id: roleId, status: "ACTIVE" as const }),
           },
           controller.signal,
         );
@@ -68,7 +73,7 @@ export function useRoleUsers(tenantId: string, roleId: string) {
       }
     }
     void load();
-  }, [tenantId, page, search, status, queryKey]);
+  }, [tenantId, roleId, tab, page, search, status, itemsPerPage, queryKey]);
 
   function toggle(ids: string[], checked: boolean) {
     setSelectedIds((current) =>
@@ -109,6 +114,12 @@ export function useRoleUsers(tenantId: string, roleId: string) {
 
   const isCurrent = result.key === queryKey;
   return {
+    tab,
+    changeTab: (value: RoleUsersTab) => {
+      setTab(value);
+      setPage(1);
+      setSelectedIds([]);
+    },
     search: searchInput,
     status,
     users: isCurrent ? (result.data?.items ?? []) : [],
@@ -128,6 +139,12 @@ export function useRoleUsers(tenantId: string, roleId: string) {
       setSelectedIds([]);
     },
     changePage: setPage,
+    itemsPerPage,
+    changeItemsPerPage: (value: number) => {
+      setItemsPerPage(value);
+      setPage(1);
+      setSelectedIds([]);
+    },
     retry: () => setReload((current) => current + 1),
     toggle,
     assign: () => void apply("assign"),

@@ -19,6 +19,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { ItemsPerPageSelect } from "@/components/items-per-page-select";
 import { isLockedUser, userStatusLabel } from "../user-utils";
 import type { UsersTableProps } from "../types";
 
@@ -41,6 +42,8 @@ function formatDate(value: string) {
 export function UsersTable({
   items,
   pagination,
+  itemsPerPage,
+  onItemsPerPageChange,
   loading,
   refreshing,
   disabled,
@@ -254,11 +257,14 @@ export function UsersTable({
         </Table>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
-        <p className="min-h-5 text-sm text-[#587267]">
-          {pagination && !loading
-            ? `Hiển thị ${items.length}/${pagination.total} user`
-            : null}
-        </p>
+        <div className="flex flex-wrap items-center gap-4">
+          <ItemsPerPageSelect value={itemsPerPage} disabled={disabled} onChange={onItemsPerPageChange} />
+          <p className="min-h-5 text-sm text-[#587267]">
+            {pagination && !loading
+              ? `Hiển thị ${items.length}/${pagination.total} user`
+              : null}
+          </p>
+        </div>
         {pagination && !loading && (
           <Pagination className="ml-auto mr-0 w-auto justify-end">
             <PaginationContent>

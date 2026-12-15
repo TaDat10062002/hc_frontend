@@ -37,7 +37,7 @@ export interface RegistrationListResponse {
 
 export interface ListRegistrationsQuery {
   page: number;
-  limit: number;
+  items_per_page?: number;
   search?: string;
   status?: RegistrationStatus;
 }

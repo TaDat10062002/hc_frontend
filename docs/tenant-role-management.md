@@ -15,11 +15,11 @@ Dành cho SUPERADMIN.
 | Thao tác | Request |
 |---|---|
 | Quyền của tenant | `GET /tenants/:tenant_id/permissions` |
-| Danh sách | `GET /tenants/:tenant_id/roles?page&limit=5&search` |
+| Danh sách | `GET /tenants/:tenant_id/roles?page&items_per_page=5&search` |
 | Chi tiết / tạo / sửa | `GET .../roles/:id`, `POST .../roles`, `PATCH .../roles/:id` |
 | Xóa | `DELETE .../roles` với `{ ids }` |
 | Gán / gỡ | `POST .../roles/bulk-assign`, `bulk-unassign` với `{ role_id, user_ids }` |
-| Danh sách user | `GET /users?tenant_id&search&status&page&limit=5` |
+| Danh sách user | `GET /users?tenant_id&search&status&page&items_per_page=5` |
 
 ## Giới hạn
 
