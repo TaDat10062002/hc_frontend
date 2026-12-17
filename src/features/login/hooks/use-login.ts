@@ -46,6 +46,13 @@ export function useLogin() {
   });
   const passwordField = register("password", {
     required: "Vui lòng nhập mật khẩu.",
+    minLength: { value: 12, message: "Mật khẩu phải từ 12 đến 128 ký tự." },
+    maxLength: { value: 128, message: "Mật khẩu phải từ 12 đến 128 ký tự." },
+    validate: {
+      lower: (v) => /[a-z]/.test(v) || "Mật khẩu phải có chữ thường.",
+      upper: (v) => /[A-Z]/.test(v) || "Mật khẩu phải có chữ hoa.",
+      special: (v) => /[^A-Za-z0-9]/.test(v) || "Mật khẩu phải có ký tự đặc biệt.",
+    },
   });
 
   return {
